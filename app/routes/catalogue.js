@@ -1,0 +1,7 @@
+import { segments } from '../queries/segments.js';
+
+export const catalogue = [
+  { slug: 'segments', label: 'Rpeak by segment', title: 'Peak performance by segment',
+    description: 'Total theoretical peak performance across all 18 TOP500 editions.',
+    icon: 'chart-column-stacked', units: true, load: segments },
+];

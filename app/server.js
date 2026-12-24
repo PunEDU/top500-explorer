@@ -1,9 +1,51 @@
 import express from 'express';
 import { rows } from './db.js';
+import { catalogue } from './routes/catalogue.js';
+import { InputError, format, month } from './reports.js';
 
 const app = express();
+app.disable('x-powered-by');
+app.set('view engine', 'ejs');
+app.use(express.static('public'));
+app.use('/icons', express.static('node_modules/lucide-static/icons'));
+app.use('/sans', express.static('node_modules/@fontsource/dm-sans/files'));
+app.use('/mono', express.static('node_modules/@fontsource/ibm-plex-mono/files'));
+app.use('/htmx', express.static('node_modules/htmx.org/dist'));
+app.use('/chart', express.static('node_modules/chart.js/dist'));
+
 app.get('/health', async (req, res) => {
-  await rows('SELECT 1');
-  res.send('Ready');
+  const [{ n }] = await rows('SELECT COUNT(*) AS n FROM rankings');
+  res.status(n === 9000 ? 200 : 503).json({ entries: n });
 });
-app.listen(3000);
+
+app.get('/:slug', async (req, res, next) => {
+  const page = catalogue.find(item => item.slug === req.params.slug);
+  if (!page) return next();
+  const unit = req.query.unit === 'tf' ? 'tf' : 'raw';
+  const scale = unit === 'tf' ? 1000 : 1;
+  const units = unit === 'tf' ? 'Estimated TFlop/s' : 'Source values';
+  const context = { page, catalogue, unit, units, scale, format, month };
+  let report;
+  try {
+    report = await page.load(req.query, context);
+  } catch (error) {
+    if (!(error instanceof InputError)) return next(error);
+    const message = '<div class="notice" role="alert">' + error.message + '</div>';
+    if (req.get('HX-Request')) {
+      return res.status(422).set('HX-Retarget', '#message').send(message);
+    }
+    report = await page.load({}, context);
+    report.warning = error.message;
+    res.status(422);
+  }
+  res.vary('HX-Request');
+  res.render(req.get('HX-Request') ? 'report' : 'page', { ...context, report });
+});
+
+app.get('/', (req, res) => res.redirect('/segments'));
+app.use((req, res) => res.status(404).send('Report not found. <a href="/">Open the explorer</a>'));
+app.use((error, req, res, next) => {
+  console.error(error.message);
+  res.status(503).send('The database is unavailable. Please refresh the report.');
+});
+app.listen(3000, () => console.log('TOP500 Explorer is listening on port 3000.'));

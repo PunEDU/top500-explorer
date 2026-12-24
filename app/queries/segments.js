@@ -1,0 +1,26 @@
+import { rows } from '../db.js';
+import { month, power } from '../reports.js';
+
+export async function segments(query, { scale, units }) {
+  const data = await rows(`
+    SELECT published, segment_name, SUM(rpeak) AS peak, COUNT(*) AS machines
+    FROM observations GROUP BY published, segment_name
+    ORDER BY published DESC, peak DESC, segment_name`);
+  const dates = [...new Set(data.map(row => row.published))].reverse();
+  const groups = [...new Set(data.map(row => row.segment_name))];
+  const series = groups.map(label => ({
+    label,
+    data: dates.map(date => {
+      const match = data.find(row => row.published === date && row.segment_name === label);
+      return power(match?.peak ?? 0, scale);
+    }),
+  }));
+  return {
+    charts: [{ title: 'Rpeak over time', subtitle: units, type: 'bar', stacked: true,
+      labels: dates.map(month), series }],
+    caption: 'Segment totals',
+    columns: ['Edition', 'Segment', 'Systems', 'Total Rpeak'],
+    records: data.map(row => [month(row.published), row.segment_name, row.machines, power(row.peak, scale)]),
+    numeric: [2, 3],
+  };
+}

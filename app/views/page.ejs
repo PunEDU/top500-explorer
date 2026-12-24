@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= page.label %> | TOP500 Explorer</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/htmx/htmx.min.js"></script>
+  <script defer src="/chart/chart.umd.js"></script>
+  <script defer src="/explorer.js"></script>
+</head>
+<body>
+  <aside id="sidebar">
+    <a class="brand" href="/"><span class="mark"><i></i><i></i><i></i></span>TOP500 <span>Explorer</span></a>
+    <button id="menu" aria-expanded="false" aria-controls="navigation" aria-label="Toggle navigation"><img src="/icons/menu.svg" alt=""></button>
+    <nav id="navigation" aria-label="Reports">
+      <% for (const [index, item] of catalogue.entries()) { %>
+        <% if (index === 0 || index === 5) { %>
+          <div class="section"><%= index === 0 ? 'Reports' : 'Compare & explore' %></div>
+        <% } %>
+        <a href="/<%= item.slug %>" <%- page === item ? 'aria-current="page"' : '' %>>
+          <img src="/icons/<%= item.icon %>.svg" alt=""><%= item.label %>
+        </a>
+      <% } %>
+    </nav>
+    <div class="source">
+      <span>Dataset</span>
+      <strong>Jun 2018 – Nov 2026</strong>
+      <a href="https://www.top500.org/lists/top500/" target="_blank" rel="noopener">TOP500 lists <img src="/icons/arrow-up-right.svg" alt=""></a>
+    </div>
+  </aside>
+  <main>
+    <div class="toolbar"><span><%= catalogue.indexOf(page) < 5 ? 'Reports' : 'Compare & explore' %></span>
+      <span class="slash">/</span><b><%= page.label %></b>
+      <span class="coverage">18 editions <i></i> 9,000 entries</span>
+    </div>
+    <section class="content">
+      <header><h1><%= page.title %></h1><p><%= page.description %></p></header>
+      <div id="report"><%- include('report') %></div>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<form method="get" action="/<%= page.slug %>" hx-get="/<%= page.slug %>" hx-target="#report"
+      hx-push-url="true" hx-sync="#report:replace" hx-trigger="submit, change[target.tagName=='SELECT'||target.type=='radio']">
+  <% for (const field of report.fields || []) { %>
+    <label class="field"><span><%= field.label %></span>
+      <% if (field.options) { %>
+        <select name="<%= field.name %>">
+          <% for (const option of field.options) { %>
+            <option value="<%= option.value %>" <%= String(option.value) === field.value ? 'selected' : '' %>><%= option.label %></option>
+          <% } %>
+        </select>
+      <% } else { %>
+        <input type="number" name="<%= field.name %>" min="1" max="500" value="<%= field.value %>" required>
+      <% } %>
+    </label>
+  <% } %>
+  <% if (report.submit) { %><button class="apply" type="submit"><%= report.submit %></button><% } %>
+  <% if (page.units) { %>
+    <fieldset class="toggle" aria-label="Performance units">
+      <% for (const [key, label] of [['raw', 'Source values'], ['tf', 'Est. TFlop/s']]) { %>
+        <label><input class="unit-input" type="radio" name="unit" value="<%= key %>" <%= unit === key ? 'checked' : '' %>><span><%= label %></span></label>
+      <% } %>
+    </fieldset>
+  <% } %>
+  <span class="htmx-indicator" role="status">Updating…</span>
+</form>
+<div id="message" aria-live="polite"><% if (report.warning) { %><div class="notice"><%= report.warning %></div><% } %></div>
+<% if (page.units && unit === 'tf') { %><p class="hint">Estimate based on published samples. Source values divided by 1,000.</p><% } %>
+<% if (report.summary) { %><p class="summary"><%= report.summary %></p><% } %>
+<% for (const chart of report.charts || []) { %>
+  <article class="panel">
+    <div class="panel-head"><h2><%= chart.title %></h2><span><%= chart.subtitle %></span></div>
+    <div class="plot"><canvas role="img" aria-label="<%= chart.title %>" data-plot="<%= JSON.stringify(chart) %>"></canvas></div>
+  </article>
+<% } %>
+<article class="panel">
+  <div class="panel-head"><h2><%= report.caption %></h2><span><%= report.records.length %> <%= report.records.length === 1 ? 'row' : 'rows' %></span></div>
+  <% if (!report.records.length) { %>
+    <p class="empty">No entries match these filters. Try another selection.</p>
+  <% } else { %>
+  <div class="table-wrap" tabindex="0">
+    <table aria-label="<%= report.caption %>">
+      <thead><tr>
+      <% report.columns.forEach((label, i) => { %>
+        <th scope="col" class="<%= report.numeric.includes(i) ? 'number' : '' %>"><%= label %></th>
+      <% }) %>
+      </tr></thead>
+      <tbody>
+      <% for (const row of report.records) { %>
+        <tr>
+        <% row.forEach((value, i) => { %>
+          <td class="<%= report.numeric.includes(i) ? 'number' : '' %>">
+            <% if (value != null && typeof value === 'object') { %>
+              <a href="/history?system=<%= value.id %>"><%= value.name %></a><small><%= value.detail %></small>
+            <% } else { %><%= typeof value === 'number' ? format(value) : value ?? 'N/A' %><% } %>
+          </td>
+        <% }) %>
+        </tr>
+      <% } %>
+      </tbody>
+    </table>
+  </div>
+  <% } %>
+</article>
