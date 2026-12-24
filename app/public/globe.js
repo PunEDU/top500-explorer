@@ -172,5 +172,6 @@ fetch('/land.json').then(res=>res.json()).then(rows => {
   requestDraw();
 }).catch(requestDraw);
 addEventListener('resize',requestDraw);
+document.addEventListener('sidebarresize',requestDraw);
 addEventListener('scroll',() => { if (!reduced.matches) requestDraw(); },{passive:true});
 reduced.addEventListener('change',requestDraw);

@@ -7,7 +7,7 @@ test('home explains the archive and links all eight reports', async () => {
   const response = await fetch(base + '/', { redirect: 'error' });
   assert.equal(response.status, 200);
   const html = await response.text();
-  assert.match(html, /<html lang="en">/);
+  assert.match(html, /<html lang="en" class="compact">/);
   assert.match(html, /supercomputers/);
   for (const count of ['1,516','49','18','9,000']) assert.ok(html.includes('<strong>' + count + '</strong>'));
   const reports = Array.from(html.matchAll(/class="report-link reveal" href="\/([a-z]+)"/g), match => match[1]);
@@ -24,7 +24,7 @@ test('all pages share the sidebar toggle and accessible menu names', async () =>
   for (const path of ['/', '/search', '/history', '/compare', '/country', '/countries', '/continents', '/performance', '/segments']) {
     const html = await (await fetch(base + path)).text();
     const sidebar = html.match(/<aside id="sidebar">([\s\S]*?)<\/aside>/)[1];
-    assert.match(sidebar, /id="menu".*aria-controls="navigation"/);
+    assert.match(sidebar, /id="menu".*aria-expanded="false" aria-controls="navigation"/);
     const links = [...sidebar.matchAll(/<a href="([^"]+)"([^>]*)>\s*<img[^>]+><span>([^<]+)<\/span>/g)];
     assert.equal(links.length, 11);
     assert.deepEqual(links.filter(link => link[2].includes('aria-current')).map(link => link[1]), [path]);

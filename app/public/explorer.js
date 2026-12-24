@@ -74,4 +74,5 @@ document.addEventListener('htmx:beforeCleanupElement', event => {
 document.addEventListener('htmx:afterSettle', renderCharts);
 document.addEventListener('htmx:historyRestore', renderCharts);
 window.addEventListener('resize', renderCharts);
+document.addEventListener('sidebarresize', renderCharts);
 document.fonts.ready.then(renderCharts);

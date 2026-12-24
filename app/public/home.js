@@ -15,6 +15,7 @@ function updateLocation() {
 }
 addEventListener('scroll', updateLocation, { passive:true });
 addEventListener('resize', updateLocation);
+document.addEventListener('sidebarresize', updateLocation);
 updateLocation();
 
 // Keep everything readable before JS, on anchor jumps and with reduced motion.

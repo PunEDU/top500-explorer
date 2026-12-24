@@ -1,7 +1,7 @@
   <aside id="sidebar">
     <div class="sidebar-head">
-      <button id="menu" type="button" aria-expanded="true" aria-controls="navigation" aria-label="Collapse sidebar">
-        <img src="/icons/panel-left-close.svg" alt="">
+      <button id="menu" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Expand sidebar">
+        <img src="/icons/panel-left-open.svg" alt="">
       </button>
       <%- include('brand') %>
     </div>
@@ -11,7 +11,7 @@
       <a href="/#glossary" class="mobile-help"><img src="/icons/book-open.svg" alt=""><span>Glossary</span></a>
       <% for (const [index, item] of catalogue.entries()) { %>
         <% if (index === 0 || index === 5) { %>
-          <div class="section"><%= index === 0 ? 'Reports' : 'Compare & explore' %></div>
+          <div class="section"><span><%= index === 0 ? 'Reports' : 'Compare & explore' %></span></div>
         <% } %>
         <a href="/<%= item.slug %>" <%- page === item ? 'aria-current="page"' : '' %>>
           <img src="/icons/<%= item.icon %>.svg" alt=""><span><%= item.label %></span>
@@ -24,6 +24,6 @@
       <a href="https://www.top500.org/lists/top500/" target="_blank" rel="noopener">TOP500 lists <img src="/icons/arrow-up-right.svg" alt=""></a>
     </div>
   </aside>
-  <div id="shade" hidden></div>
+  <div id="shade" aria-hidden="true"></div>
   <div id="nav-label" aria-hidden="true" hidden></div>
   <script src="/navigation.js"></script>
