@@ -4,6 +4,44 @@ Explore how the world's fastest supercomputers change between the June 2018 and 
 
 The web interface uses HTML, CSS and HTMX. Express serves each report from a normalized MySQL database.
 
+## Start in two commands
+
+Start Docker Desktop or Docker Engine with Compose v2. Open a terminal in an **empty directory**. The final dot in the clone command puts compose.yaml directly in this directory.
+
+```sh
+git clone https://github.com/PunEDU/top500-explorer.git .
+docker compose up
+```
+
+Open [TOP500 Explorer](http://127.0.0.1:18500) when the web service starts. The first build needs internet access for the Node and MySQL images, npm packages and the course TSV. The importer verifies the file, runs SQL and exits with code 0. Express then serves all reports. The database stays on a private network with its data in a named volume.
+
+Stop with Ctrl+C. Run `docker compose up` again to reuse the database. For development, rebuild changes with `docker compose up --build`. To change the host port, set PORT before starting. The default loader and reader passwords are local demonstration values. To override them, set LOADER_PASSWORD and READER_PASSWORD before the first initialization and keep those values for the same volume.
+
+## Explore the reports
+
+| Report | How to use it |
+| --- | --- |
+| Rpeak by segment | Compare stacked totals across dates, then read the table from the newest edition to the oldest. Within each edition, totals descend with alphabetical ties. |
+| Continents | Select an edition to see system counts and each continent's share of 500. |
+| Rank history | Select a suggested machine by name or site, or enter a SystemID. Try 179397 for Summit. Empty chart intervals and “Not listed” mark missing editions. |
+| Country segments | Select a country and edition to see its sectors ordered by count, then name. |
+| Rank search | Set both endpoints between 1 and 500. Select any result to see the full history. |
+| Rank comparison | Select two different editions. A lower numerical rank indicates improvement. Entries and exits refer to the selected pair. |
+| Performance | Switch between 18 list totals and nine year-end snapshots. The annual view takes the last edition of each year. |
+| Country comparison | Choose two countries in one edition. Compare counts, total and mean Rpeak, and total and mean Rmax. A country with no systems has no average. |
+
+## Verification
+
+Run `docker compose exec web npm test` in a second terminal in the project directory while the app is running. The eight integration tests use the same Express endpoints as HTMX. The [health check](http://127.0.0.1:18500/health) returns an entry count of 9,000.
+
+The source has 18 editions of 500 systems and 1,516 distinct system IDs. Cross-checks against the TSV covered all 9,000 rank rows, 107 segment groups, the performance and continent reports for every edition, and five countries across 18 editions. Browser checks used Chrome at desktop and mobile viewport widths. In a separate MySQL volume, disconnecting before COMMIT left zero ranking rows. A retry loaded 9,000 and the next run skipped the completed import.
+
+## Project layout
+
+- [app/](app/) contains the Express application mounted in the image at `/app`. The route catalogue connects the eight reports to parameterized [queries](app/queries/). EJS renders the page or an HTML fragment, and HTMX replaces the report. Chart.js, fonts and icons are served locally.
+- [db/](db/) contains the import image, SQL and startup scripts. The reporting view joins only normalized tables.
+- [compose.yaml](compose.yaml) starts MySQL, waits for the importer to complete successfully and then starts the web service.
+
 ## Physical data model
 
 A ranking is one system in one edition. A site can change its name or segment between editions. Each edition has its own snapshot of the sites it lists.
