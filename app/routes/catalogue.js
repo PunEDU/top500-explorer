@@ -3,6 +3,7 @@ import { history } from '../queries/history.js';
 import { countrySegments } from '../queries/countrySegments.js';
 import { search } from '../queries/search.js';
 import { compare } from '../queries/compare.js';
+import { performance } from '../queries/performance.js';
 import { segments } from '../queries/segments.js';
 
 export const catalogue = [
@@ -24,4 +25,7 @@ export const catalogue = [
   { slug: 'compare', label: 'Rank comparison', title: 'Rank comparison',
     description: 'Compare any two editions. Movement is measured from the earlier list to the later one.',
     icon: 'git-compare', load: compare },
+  { slug: 'performance', label: 'Performance', title: 'Performance dashboard',
+    description: 'Compare theoretical peak (Rpeak) with measured performance (Rmax) for all 500 systems.',
+    icon: 'chart-line', units: true, load: performance },
 ];
