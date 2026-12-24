@@ -31,9 +31,11 @@ function renderCharts() {
           },
           y: {
             stacked: !!plot.stacked, reverse: !!plot.rank, beginAtZero: !plot.rank,
-            min: plot.rank ? 1 : undefined, max: plot.rank ? 500 : undefined,
+            min: plot.rank ? 1 : undefined,
+            max: plot.rank ? Math.min(500, Math.ceil(Math.max(...datasets[0].data) / 10) * 10) : undefined,
             grid: { color: '#e9edf3' }, border: { display: false },
-            ticks: { maxTicksLimit: 6, color: '#58687d', callback: value => compact.format(value) },
+            ticks: { maxTicksLimit: 6, precision: plot.rank ? 0 : undefined,
+              color: '#58687d', callback: value => compact.format(value) },
           },
         },
         plugins: {
@@ -68,7 +70,8 @@ function connectionError() {
 document.addEventListener('htmx:responseError', connectionError);
 document.addEventListener('htmx:sendError', connectionError);
 document.addEventListener('htmx:beforeCleanupElement', event => {
-  if (event.detail.elt.matches('canvas')) Chart.getChart(event.detail.elt)?.destroy();
+  const element = event.detail.elt;
+  if (element instanceof HTMLCanvasElement) Chart.getChart(element)?.destroy();
 });
 document.addEventListener('htmx:afterSettle', renderCharts);
 document.addEventListener('htmx:historyRestore', renderCharts);

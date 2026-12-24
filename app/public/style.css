@@ -71,7 +71,7 @@ form { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 12px; }
 .field input, select, .apply { height: 41px; background: white; border-radius: 7px; border: 1px solid #ccd6e4; padding: 0 12px; font-size: 14px; font-weight: 500; }
 select { min-width: 146px; padding-right: 25px; }
 input[type=number] { width: 115px; }
-input[type=search] { width: min(400px, 100%); }
+input[type=search] { width: min(400px, 100vw - 64px); }
 .summary { overflow-wrap: anywhere; }
 .apply { color: white; background: var(--blue); border: none; padding: 0 21px; }
 .apply:hover { background: #19499d; }
@@ -114,6 +114,9 @@ td small { display: block; min-width: 200px; max-width: 490px; color: var(--mute
   .field select, .field input { min-width: 0; width: 100%; }
   .panel-head { padding: 15px; }
   th, td { padding: 12px 14px; }
+  .segments th, .segments td { padding: 11px 6px; font-size: 12px; }
+  .segments td.number { font-size: 11px; }
+  .segments td:first-child { white-space: nowrap; }
   .plot { height: 270px; padding: 0 10px 12px; }
   .panel-head span { font-size: 12px; }
   h2 { font-size: 16px; }
