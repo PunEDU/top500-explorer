@@ -27,16 +27,20 @@ Start at [Home](http://127.0.0.1:18500/). Pick a question to open one of eight E
 | --- | --- |
 | Rpeak by segment | Compare stacked totals across dates, then read the table from the newest edition to the oldest. Within each edition, totals descend with alphabetical ties. |
 | Continents | Select an edition to see system counts and each continent's share of 500. |
-| Rank history | Select a suggested machine by name or site, or enter a SystemID. Try 179397 for Summit. Empty chart intervals and “Not listed” mark missing editions. |
+| Rank history | Enter Summit, #179397 or 179397, or search the hardware and site names. If more than one system matches, choose an ID. The caption counts appearances. Gaps and “Not listed” indicate an absence without explaining why. |
 | Country segments | Select a country and edition to see its sectors ordered by count, then name. |
-| Rank search | Set both endpoints between 1 and 500. Select any result to see the full history. |
-| Rank comparison | Select two different editions. A lower numerical rank indicates improvement. Entries and exits refer to the selected pair. |
+| Rank search | Choose an edition and both endpoints between 1 and 500, then press Search. Open a system to see its history. Back returns to the selected row. |
+| Rank comparison | Select two different editions. Filter by movement and sort by latest rank, places gained or places lost. Entries and exits refer to the selected pair and have no numeric change. |
 | Performance | Switch between 18 list totals and nine year-end snapshots. The annual view takes the last edition of each year. |
 | Country comparison | Choose two countries in one edition. Compare counts, total and mean Rpeak, and total and mean Rmax. A country with no systems has no average. |
 
+The first visit shows source values. Select **Est. TFlop/s** to divide performance figures by 1,000. The report links carry the selection in the URL so shared links retain their scale. Counts and ranks stay unchanged.
+
+Keyboard users can press Tab on a report to reach **Skip to filters**. After Search, the results heading receives focus and the next Tab reaches the first machine. On narrow screens each rank is grouped with its system, country and speed values.
+
 ## Verification
 
-Run `docker compose exec web npm test` in a second terminal in the project directory while the app is running. Tests cover the home page and the eight report endpoints used by HTMX. The [health check](http://127.0.0.1:18500/health) returns an entry count of 9,000.
+Run `docker compose exec web npm test` in a second terminal in the project directory while the app is running. The 15 tests cover Home and the eight reports, including invalid filters, system aliases, missing data, unit labels, movement sorting and continent counts. The [health check](http://127.0.0.1:18500/health) returns an entry count of 9,000.
 
 The source has 18 editions of 500 systems and 1,516 distinct system IDs. Cross-checks against the TSV covered all 9,000 rank rows, 107 segment groups, the performance and continent reports for every edition, and five countries across 18 editions. Browser checks used Chrome at desktop and mobile viewport widths. In a separate MySQL volume, disconnecting before COMMIT left zero ranking rows. A retry loaded 9,000 and the next run skipped the completed import.
 

@@ -99,3 +99,74 @@ test('country metrics distinguish zero systems from zero average', async () => {
   assert.equal(records[3][1], (11732806923.4 / 163).toLocaleString('en-US', { maximumFractionDigits: 4 }));
   await report('/countries?a=China&b=China', 422);
 });
+
+test('rejected filters preserve input without returning a fallback report or pushing a URL', async () => {
+  for (const [path, input] of [
+    ['/history?system=0', 'name="system" list="systems" autocomplete="off" value="0"'],
+    ['/countries?a=China&b=China', 'value="China" selected'],
+    ['/compare?first=45&second=45', 'value="45" selected'],
+    ['/search?min=12&max=4', 'value="12"'],
+  ]) {
+    for (const headers of [{}, { 'HX-Request': 'true', 'HX-Target': 'results' }]) {
+      const response = await fetch(base + path, { headers });
+      assert.equal(response.status, 422);
+      assert.equal(response.headers.get('HX-Push-Url'), 'false');
+      const html = await response.text();
+      assert.match(html, /role="alert"/);
+      assert.doesNotMatch(html, /<table|<canvas|class="summary"/);
+      if (!headers['HX-Request']) assert.ok(html.includes(input), path);
+    }
+  }
+});
+
+test('name, hash and ID find Summit, while shared names require disambiguation', async () => {
+  for (const input of ['summit', '%23179397', '179397']) {
+    const { html, records } = await report('/history?system=' + input);
+    assert.match(html, /13 appearances in 18 editions/);
+    assert.match(html, /#179397 · Summit/);
+    assert.equal(records.filter(row => row[1] === 'Not listed').length, 5);
+  }
+  const other = await report('/history?system=178610');
+  const count = other.records.filter(row => row[1] !== 'Not listed').length;
+  assert.ok(other.html.includes(count + (count === 1 ? ' appearance' : ' appearances') + ' in 18 editions'));
+  const ambiguous = await report('/history?system=IBM', 422);
+  assert.match(ambiguous.html, /Several systems match/);
+  assert.equal(ambiguous.records.length, 0);
+});
+
+test('performance tables label date and scale and convert exactly once', async () => {
+  for (const path of ['/countries', '/performance', '/segments', '/search']) {
+    for (const [unit, label] of [['raw', 'Source values'], ['tf', 'Estimated TFlop/s']]) {
+      const { html } = await report(path + '?unit=' + unit);
+      const title = html.match(/id="result-title"[^>]*>([^<]+)/)[1];
+      assert.ok(title.includes('Nov 2026') && title.includes(label), path);
+      assert.ok(html.includes('Rpeak (' + label + ')'));
+    }
+  }
+  const estimated = await report('/countries?unit=tf');
+  assert.equal(estimated.records[2][1], '7,400,086.73');
+  const missing = await report('/countries?edition=60&b=Argentina');
+  assert.match(missing.html, /Argentina — No systems listed in Jun 2018/);
+  assert.deepEqual(missing.records.map(row => row[2]), ['0','0','0','N/A','N/A']);
+});
+
+test('movement filters and numeric sort keep the full comparison available', async () => {
+  const path = '/compare?first=45&second=44';
+  const all = await report(path);
+  assert.equal(all.records.length, 543);
+  for (const [filter, order] of [['up', 'gained'], ['down', 'lost']]) {
+    const { records } = await report(path + '&movement=' + filter + '&sort=' + order);
+    const expected = all.records.filter(row => row[3].toLowerCase().startsWith(filter));
+    assert.ok(expected.length);
+    const places = row => Number(row[3].split(' ')[1]);
+    assert.deepEqual(records, expected.sort((a,b) => places(b) - places(a)));
+  }
+  assert.deepEqual((await report(path + '&movement=all')).records, all.records);
+});
+
+test('continent bars label every value directly and match the data table', async () => {
+  const { html, records } = await report('/continents?edition=60');
+  const bars = [...html.matchAll(/<li><span>([^<]+)<\/span>.*?<strong>(\d+)<\/strong>/g)];
+  assert.equal(bars.length, 6);
+  assert.deepEqual(bars.map(match => match.slice(1)), records.map(row => row.slice(0, 2)));
+});
