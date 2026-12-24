@@ -58,7 +58,9 @@
         <% row.forEach((value, i) => { %>
           <td class="<%= report.numeric.includes(i) ? 'number' : '' %>">
             <% if (value != null && typeof value === 'object') { %>
-              <a href="/history?system=<%= value.id %>"><%= value.name %></a><small><%= value.detail %></small>
+              <a href="/history?system=<%= value.id %>"><%= value.name %></a> <small><%= value.detail %></small>
+            <% } else if (page.slug === 'compare' && i === 3) { %>
+              <span class="movement <%= value.split(' ')[0].toLowerCase() %>"><%= value %></span>
             <% } else { %><%= typeof value === 'number' ? format(value) : value ?? 'N/A' %><% } %>
           </td>
         <% }) %>

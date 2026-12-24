@@ -1,7 +1,10 @@
-const colors = ['#2864d8', '#20ab98', '#8c75d7', '#f3ac47', '#e66c74', '#72b8ed'];
+const colors = ['#789aff', '#44d7c0', '#ba94ff', '#ffc365', '#ff8e9b', '#7bdbff'];
 const compact = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
 
 function renderCharts() {
+  for (const table of document.querySelectorAll('.table-wrap')) {
+    table.closest('.panel').classList.toggle('wide', table.scrollWidth > table.clientWidth);
+  }
   for (const canvas of document.querySelectorAll('[data-plot]')) {
     if (Chart.getChart(canvas)) continue;
     const plot = JSON.parse(canvas.dataset.plot);
@@ -27,24 +30,24 @@ function renderCharts() {
         scales: {
           x: {
             stacked: !!plot.stacked, grid: { display: false }, border: { display: false },
-            ticks: { color: '#58687d', maxRotation: 0, maxTicksLimit: 10, padding: 9 },
+            ticks: { color: '#adbbd5', maxRotation: 0, maxTicksLimit: 10, autoSkipPadding: 16, padding: 9 },
           },
           y: {
             stacked: !!plot.stacked, reverse: !!plot.rank, beginAtZero: !plot.rank,
             min: plot.rank ? 1 : undefined,
             max: plot.rank ? Math.min(500, Math.ceil(Math.max(...datasets[0].data) / 10) * 10) : undefined,
-            grid: { color: '#e9edf3' }, border: { display: false },
+            grid: { color: '#26314b' }, border: { display: false },
             ticks: { maxTicksLimit: 6, precision: plot.rank ? 0 : undefined,
-              color: '#58687d', callback: value => compact.format(value) },
+              color: '#adbbd5', callback: value => compact.format(value) },
           },
         },
         plugins: {
           legend: { display: datasets.length > 1, position: 'bottom', labels: {
             usePointStyle: true, pointStyle: 'circle', boxHeight: 7, boxWidth: 7,
-            padding: 16, color: '#344863', font: { family: 'DM Sans', size: 12 },
+            padding: 16, color: '#c8d5f0', font: { family: 'DM Sans', size: 12 },
           } },
           tooltip: { padding: 12, callbacks: {
-            label: item => item.dataset.label + ': ' + item.raw.toLocaleString('en-US', { maximumFractionDigits: 4 }),
+            label: item => item.dataset.label + ': ' + (item.raw?.toLocaleString('en-US', { maximumFractionDigits: 4 }) ?? 'N/A'),
           } },
         },
       },
@@ -75,4 +78,5 @@ document.addEventListener('htmx:beforeCleanupElement', event => {
 });
 document.addEventListener('htmx:afterSettle', renderCharts);
 document.addEventListener('htmx:historyRestore', renderCharts);
+window.addEventListener('resize', renderCharts);
 document.fonts.ready.then(renderCharts);

@@ -21,7 +21,7 @@ export async function history(query) {
   return {
     fields: [{ name: 'system', label: 'System name, site or ID', value: system, choices }],
     submit: 'Show history',
-    summary: '#' + system + ' · ' + latest.computer + ' · ' + latest.site_name,
+    summary: (system === '179397' ? 'Summit · ' : '') + '#' + system + ' · ' + latest.computer + ' · ' + latest.site_name,
     charts: [{ type: 'line', rank: true, title: 'Ranking history', subtitle: '1 is best',
       labels: data.map(row => month(row.published)),
       series: [{ label: 'Rank', data: data.map(row => row.position) }] }],
