@@ -18,8 +18,8 @@ export async function segments(query, { scale, units }) {
   return {
     charts: [{ title: 'Rpeak over time', subtitle: units, type: 'bar', stacked: true,
       labels: dates.map(month), series }],
-    caption: 'Segment totals',
-    columns: ['Edition', 'Segment', 'Systems', 'Total Rpeak'],
+    caption: 'Segment totals · ' + month(dates[0]) + ' – ' + month(dates.at(-1)) + ' · ' + units,
+    columns: ['Edition', 'Segment', 'Systems', 'Total Rpeak (' + units + ')'],
     records: data.map(row => [month(row.published), row.segment_name, row.machines, power(row.peak, scale)]),
     numeric: [2, 3],
   };

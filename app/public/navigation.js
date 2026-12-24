@@ -111,4 +111,18 @@
     }
   });
   restore();
+
+  // Carry the selected scale through internal links, including Home and the guide.
+  function updateLinks() {
+    const estimated = new URLSearchParams(location.search).get('unit') === 'tf';
+    for (const link of document.querySelectorAll('a[href^="/"]')) {
+      const url = new URL(link.href);
+      if (estimated) url.searchParams.set('unit', 'tf');
+      else url.searchParams.delete('unit');
+      link.href = url.pathname + url.search + url.hash;
+    }
+  }
+  document.addEventListener('DOMContentLoaded', updateLinks);
+  document.addEventListener('htmx:afterSwap', updateLinks);
+  document.addEventListener('htmx:historyRestore', updateLinks);
 })();

@@ -1,5 +1,5 @@
 import { rows } from '../db.js';
-import { InputError, edition, power } from '../reports.js';
+import { InputError, edition, power, selectedLabel, systemName } from '../reports.js';
 
 function rank(value) {
   if (typeof value !== 'string' || !/^\d{1,3}$/.test(value) || +value < 1 || +value > 500) {
@@ -8,7 +8,7 @@ function rank(value) {
   return Number(value);
 }
 
-export async function search(query, { scale }) {
+export async function search(query, { scale, units }) {
   const list = await edition(query);
   const min = rank(query.min ?? '1');
   const max = rank(query.max ?? '10');
@@ -21,11 +21,11 @@ export async function search(query, { scale }) {
     fields: [list, { name: 'min', label: 'Minimum rank', value: min },
       { name: 'max', label: 'Maximum rank', value: max }],
     submit: 'Search',
-    caption: 'Ranks ' + min + '–' + max,
-    columns: ['Rank', 'System', 'Country', 'Rmax', 'Rpeak'],
+    caption: 'Ranks ' + min + '–' + max + ' · ' + selectedLabel(list) + ' · ' + units,
+    columns: ['Rank', 'System', 'Country', 'Rmax (' + units + ')', 'Rpeak (' + units + ')'],
     numeric: [0, 3, 4],
     records: data.map(row => [row.position,
-      { id: row.system_id, name: '#' + row.system_id + ' · ' + row.computer, detail: row.site_name },
+      { id: row.system_id, name: '#' + row.system_id + ' · ' + systemName(row), detail: row.site_name },
       row.country, power(row.rmax, scale), power(row.rpeak, scale)]),
   };
 }

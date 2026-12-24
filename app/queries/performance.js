@@ -23,8 +23,8 @@ export async function performance(query, { scale, units }) {
         { label: 'Rpeak', data: data.map(row => power(row.peak, scale)) },
         { label: 'Rmax', data: data.map(row => power(row.measured, scale)) },
       ] }],
-    caption: 'Performance totals',
-    columns: ['Edition', 'Total Rpeak', 'Total Rmax'],
+    caption: 'Performance totals · ' + month(data[0].published) + ' – ' + month(data.at(-1).published) + ' · ' + units,
+    columns: ['Edition', 'Total Rpeak (' + units + ')', 'Total Rmax (' + units + ')'],
     numeric: [1, 2],
     records: data.map(row => [month(row.published), power(row.peak, scale), power(row.measured, scale)]),
   };

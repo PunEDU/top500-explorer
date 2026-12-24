@@ -2,6 +2,11 @@ import { rows } from './db.js';
 
 export class InputError extends Error {}
 
+// Summit's ID is also used by the Home walkthrough. Keep the source hardware text intact.
+const aliases = new Map([[179397, 'Summit']]);
+export const systemName = row => [aliases.get(Number(row.system_id)), row.computer].filter(Boolean).join(' · ');
+export const selectedLabel = field => field.options.find(item => String(item.value) === field.value).label;
+
 export const month = date => {
   const [year, value] = date.split('-');
   return (value === '06' ? 'Jun ' : 'Nov ') + year;
