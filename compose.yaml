@@ -1,0 +1,36 @@
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: top500
+      MYSQL_USER: loader
+      MYSQL_PASSWORD: ${LOADER_PASSWORD:-local-import}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+      READER_PASSWORD: ${READER_PASSWORD:-local-read}
+    volumes:
+      - database:/var/lib/mysql
+      - ./db/reader.sh:/docker-entrypoint-initdb.d/reader.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysql -h 127.0.0.1 -u loader top500 -e 'SELECT 1'"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+    networks: [backend]
+
+  web:
+    build: ./app
+    environment:
+      READER_PASSWORD: ${READER_PASSWORD:-local-read}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${PORT:-3000}:3000"
+    networks: [backend, frontend]
+
+volumes:
+  database:
+networks:
+  backend:
+    internal: true
+  frontend:
