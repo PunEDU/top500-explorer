@@ -71,6 +71,8 @@ form { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 12px; }
 .field input, select, .apply { height: 41px; background: white; border-radius: 7px; border: 1px solid #ccd6e4; padding: 0 12px; font-size: 14px; font-weight: 500; }
 select { min-width: 146px; padding-right: 25px; }
 input[type=number] { width: 115px; }
+input[type=search] { width: min(400px, 100%); }
+.summary { overflow-wrap: anywhere; }
 .apply { color: white; background: var(--blue); border: none; padding: 0 21px; }
 .apply:hover { background: #19499d; }
 .toggle { display: flex; gap: 2px; padding: 3px; margin: 0; background: #e6ecf5; border: none; border-radius: 9px; min-width: 0; }

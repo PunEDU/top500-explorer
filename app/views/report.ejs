@@ -2,7 +2,15 @@
       hx-push-url="true" hx-sync="#report:replace" hx-trigger="submit, change[target.tagName=='SELECT'||target.type=='radio']">
   <% for (const field of report.fields || []) { %>
     <label class="field"><span><%= field.label %></span>
-      <% if (field.options) { %>
+      <% if (field.choices) { %>
+        <input type="search" name="system" list="systems" autocomplete="off" value="<%= field.value %>"
+               required onfocus="this.select()" placeholder="Search by system name, site or ID">
+        <datalist id="systems">
+          <% for (const item of field.choices) { %>
+            <option value="<%= item.system_id %>" label="<%= item.computer %> · <%= item.site_name %>"></option>
+          <% } %>
+        </datalist>
+      <% } else if (field.options) { %>
         <select name="<%= field.name %>">
           <% for (const option of field.options) { %>
             <option value="<%= option.value %>" <%= String(option.value) === field.value ? 'selected' : '' %>><%= option.label %></option>
