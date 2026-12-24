@@ -1,0 +1,6 @@
+<script>
+  // Apply the saved palette before styles load so navigation never flashes dark.
+  try {
+    if (localStorage.getItem('top500.theme') === 'light') document.documentElement.dataset.theme = 'light';
+  } catch { /* The in-page switch also works without storage. */ }
+</script>

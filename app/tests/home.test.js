@@ -25,6 +25,9 @@ test('all pages share the sidebar toggle and accessible menu names', async () =>
     const html = await (await fetch(base + path)).text();
     const sidebar = html.match(/<aside id="sidebar">([\s\S]*?)<\/aside>/)[1];
     assert.match(sidebar, /id="menu".*aria-expanded="false" aria-controls="navigation"/);
+    assert.match(sidebar, /id="theme" type="button" aria-label="Switch to light mode"/);
+    assert.ok(html.indexOf("localStorage.getItem('top500.theme')") > 0);
+    assert.ok(html.indexOf("localStorage.getItem('top500.theme')") < html.indexOf('/style.css'));
     const links = [...sidebar.matchAll(/<a href="([^"]+)"([^>]*)>\s*<img[^>]+><span>([^<]+)<\/span>/g)];
     assert.equal(links.length, 11);
     assert.deepEqual(links.filter(link => link[2].includes('aria-current')).map(link => link[1]), [path]);

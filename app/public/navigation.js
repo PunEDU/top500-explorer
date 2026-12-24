@@ -2,6 +2,7 @@
   const root = document.documentElement;
   const sidebar = document.getElementById('sidebar');
   const menu = document.getElementById('menu');
+  const theme = document.getElementById('theme');
   const shade = document.getElementById('shade');
   const label = document.getElementById('nav-label');
   const narrow = matchMedia('(max-width: 999px)');
@@ -14,14 +15,33 @@
   }
 
   function showLabel(target) {
-    const item = target.closest('#menu, #navigation a');
+    const item = target.closest('#menu, #theme, #navigation a');
     if (!item || (item !== menu && !root.classList.contains('compact'))) return;
     const box = item.getBoundingClientRect();
-    label.textContent = item === menu ? menu.getAttribute('aria-label') : item.textContent.trim();
+    label.textContent = item.getAttribute('aria-label') || item.textContent.trim();
     label.style.left = (item === menu ? box.right : sidebar.getBoundingClientRect().right) + 10 + 'px';
     label.style.top = Math.max(24, Math.min(innerHeight - 24, box.top + box.height / 2)) + 'px';
     label.hidden = false;
   }
+
+  function setTheme(mode) {
+    const light = mode === 'light';
+    root.dataset.theme = light ? 'light' : 'dark';
+    theme.setAttribute('aria-label', light ? 'Switch to dark mode' : 'Switch to light mode');
+    theme.querySelector('img').src = light ? '/icons/moon.svg' : '/icons/sun.svg';
+    theme.querySelector('span').textContent = light ? 'Dark mode' : 'Light mode';
+    hideLabel();
+    document.dispatchEvent(new Event('themechange'));
+  }
+
+  setTheme(root.dataset.theme);
+  theme.addEventListener('click', () => {
+    setTheme(root.dataset.theme === 'light' ? 'dark' : 'light');
+    try { localStorage.setItem('top500.theme', root.dataset.theme); } catch { /* Storage is optional. */ }
+  });
+  window.addEventListener('storage', event => {
+    if (event.key === 'top500.theme') setTheme(event.newValue);
+  });
 
   function setCompact(compact) {
     hideLabel();
@@ -56,7 +76,7 @@
     if (event.target.matches(':focus-visible')) showLabel(event.target);
   });
   sidebar.addEventListener('focusout', hideLabel);
-  sidebar.addEventListener('scroll', hideLabel);
+  sidebar.addEventListener('scroll', hideLabel, true);
   window.addEventListener('resize', hideLabel);
   shade.addEventListener('click', () => setCompact(true));
   sidebar.addEventListener('click', event => {
@@ -85,6 +105,7 @@
   });
   window.addEventListener('pageshow', event => {
     if (event.persisted) {
+      try { setTheme(localStorage.getItem('top500.theme')); } catch { /* Keep the current theme. */ }
       try { desktopCompact = sessionStorage.getItem(key) !== 'full'; } catch { /* Use the current setting. */ }
       restore();
     }

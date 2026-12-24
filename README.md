@@ -19,6 +19,8 @@ Stop with Ctrl+C. Run `docker compose up` again to reuse the database. For devel
 
 ## Explore the reports
 
+The sidebar starts with icons only. Hover or use Tab to see each label. The top button expands the menu and the bottom button switches between light and dark modes. The desktop menu remembers its position in the current tab. The browser saves your color preference across visits. The sidebar slides unless reduced motion is enabled.
+
 Start at [Home](http://127.0.0.1:18500/). Pick a question to open one of eight English reports. The walkthrough uses Summit's actual rankings and the glossary explains [TOP500 performance terms](https://www.top500.org/project/top500_description/). The animated globe uses a compact land mask derived from [Natural Earth 1:110m land](https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/). The connections are illustrative. The page respects reduced motion settings.
 
 | Report | How to use it |

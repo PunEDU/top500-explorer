@@ -121,15 +121,40 @@ footer a:last-child { margin-left:auto; }
   .open-action { padding:7px 9px; font-size:13px; gap:5px; }
 }
 @container (max-width:370px) {
+  .hero .eyebrow { gap:8px; letter-spacing:.06em; }
+  .hero .eyebrow::before { width:18px; }
   .stats img { display:none; }
   .stats div { display:block; }
   .stats span { display:block; }
   .actions { gap:10px; font-size:13px; }
   .home .primary { padding:0 12px; }
 }
+@container (max-width:300px) {
+  .hero .eyebrow::before { display:none; }
+}
 @media (prefers-reduced-motion:reduce) {
   html { scroll-behavior:auto; }
   .home-content *, .home-content *::after { transition:none !important; transform:none !important; }
   #progress { display:none; }
 }
+[data-theme="light"] .home {
+  --night:#f8faff; --line:#d4def0; --light:#111e3c; --soft:#475a78; --accent:#2b50ba;
+}
+[data-theme="light"] .mast { background:#ffffffef; }
+[data-theme="light"] #links a:is(:hover,[aria-current]) { color:#2147b3; }
+[data-theme="light"] #links a[aria-current]::after { background:#315fe2; }
+[data-theme="light"] .outline { background:white; border-color:#b8c8e5; color:#2347a7; }
+[data-theme="light"] .sky { background:radial-gradient(ellipse 54% 75% at 78% 45%,#d7e4ff,transparent),linear-gradient(#fff,#f8faff); }
+[data-theme="light"] .hero em { background-image:linear-gradient(100deg,#096ab5,#3852ce 51%,#7942c2); }
+[data-theme="light"] :is(.outline,.text-link,.stats) img,
+[data-theme="light"] .report-link .report-icon,
+[data-theme="light"] .report-link:not(:hover,:focus-visible) .open-action img {
+  filter:brightness(0) invert(25%) sepia(49%) saturate(2300%) hue-rotate(201deg);
+}
+[data-theme="light"] .report-link:not(:hover,:focus-visible) .open-action { background:#ebf1ff; border-color:#b4c5f6; color:#2144a5; }
+[data-theme="light"] .report-link:is(:hover,:focus-visible) { color:#143c97; background:#e5eeff; }
+[data-theme="light"] #guide a:hover { color:#122775; }
+[data-theme="light"] figure { background:white; box-shadow:0 12px 34px #2141830d; }
+[data-theme="light"] figure polyline { stroke:#365ad8; }
+[data-theme="light"] figure circle { fill:#3b51c5; }
 @media (forced-colors:active) { .hero em { color:CanvasText; } }
