@@ -25,3 +25,8 @@ export async function edition(query, name = 'edition', label = 'Edition', offset
 }
 
 export const power = (value, scale) => value == null ? null : Number(value) / scale;
+
+export async function country(query, name = 'country', label = 'Country', initial = 'United States') {
+  const options = await rows('SELECT country AS value, country AS label FROM countries ORDER BY country');
+  return select(name, label, options, query[name] ?? initial);
+}

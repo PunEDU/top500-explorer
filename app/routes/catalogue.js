@@ -1,5 +1,6 @@
 import { continents } from '../queries/continents.js';
 import { history } from '../queries/history.js';
+import { countrySegments } from '../queries/countrySegments.js';
 import { segments } from '../queries/segments.js';
 
 export const catalogue = [
@@ -12,4 +13,7 @@ export const catalogue = [
   { slug: 'history', label: 'Rank history', title: 'System rank history',
     description: 'Follow one system across all 18 editions. Gaps indicate editions without a ranking.',
     icon: 'history', load: history },
+  { slug: 'country', label: 'Country segments', title: 'Segments by country',
+    description: 'See how the systems in a selected country are distributed across sectors.',
+    icon: 'layers', load: countrySegments },
 ];
