@@ -1,7 +1,7 @@
 import mysql from 'mysql2/promise';
 
 const pool = mysql.createPool({
-  host: process.env.DB_HOST || 'db',
+  socketPath: '/var/run/mysqld/mysqld.sock',
   user: 'reader',
   password: process.env.READER_PASSWORD,
   database: 'top500',
