@@ -4,6 +4,7 @@ import { countrySegments } from '../queries/countrySegments.js';
 import { search } from '../queries/search.js';
 import { compare } from '../queries/compare.js';
 import { performance } from '../queries/performance.js';
+import { countries } from '../queries/countries.js';
 import { segments } from '../queries/segments.js';
 
 export const catalogue = [
@@ -28,4 +29,7 @@ export const catalogue = [
   { slug: 'performance', label: 'Performance', title: 'Performance dashboard',
     description: 'Compare theoretical peak (Rpeak) with measured performance (Rmax) for all 500 systems.',
     icon: 'chart-line', units: true, load: performance },
+  { slug: 'countries', label: 'Country comparison', title: 'Country comparison',
+    description: 'Compare system counts, totals and per-system averages in the same edition.',
+    icon: 'flag', units: true, load: countries },
 ];

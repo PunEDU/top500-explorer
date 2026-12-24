@@ -1,0 +1,36 @@
+import { rows } from '../db.js';
+import { country, edition, power, InputError } from '../reports.js';
+
+export async function countries(query, { scale, units }) {
+  const [list, first, second] = await Promise.all([
+    edition(query), country(query, 'a', 'Country A'), country(query, 'b', 'Country B', 'China'),
+  ]);
+  if (first.value === second.value) throw new InputError('Select two different countries.');
+  const names = [first.value, second.value];
+  const data = await rows(`
+    SELECT c.country, COUNT(o.system_id) AS n,
+      COALESCE(SUM(o.rpeak), 0) AS peak, COALESCE(SUM(o.rmax), 0) AS measured,
+      AVG(o.rpeak) AS avg_peak, AVG(o.rmax) AS avg_measured
+    FROM countries c LEFT JOIN observations o ON c.country = o.country AND o.edition_id = ?
+    WHERE c.country IN (?, ?) GROUP BY c.country ORDER BY c.country = ? DESC`,
+    [list.value, ...names, first.value]);
+  const count = { label: 'Systems', data: data.map(row => row.n) };
+  function metric(label, column) {
+    return { label, data: data.map(row => power(row[column], scale)) };
+  }
+  const totals = [metric('Total Rpeak', 'peak'), metric('Total Rmax', 'measured')];
+  const averages = [metric('Average Rpeak', 'avg_peak'), metric('Average Rmax', 'avg_measured')];
+  const metrics = [count, ...totals, ...averages];
+  return {
+    fields: [list, first, second],
+    caption: 'Country statistics',
+    columns: ['Metric', ...names],
+    numeric: [1, 2],
+    records: metrics.map(item => [item.label, ...item.data]),
+    charts: [
+      { type: 'bar', title: 'System count', subtitle: 'Systems', labels: names, series: [count] },
+      { type: 'bar', title: 'Total performance', subtitle: units, labels: names, series: totals },
+      { type: 'bar', title: 'Average per system', subtitle: units, labels: names, series: averages },
+    ],
+  };
+}
