@@ -84,7 +84,8 @@ input[type=search] { width: min(400px, 100vw - 64px); }
 .toggle :focus-visible + span { outline: 2px solid var(--blue); }
 .htmx-indicator { display: none; font-size: 13px; color: var(--muted); }
 .htmx-request .htmx-indicator { display: block; }
-#message:not(:empty) { margin: 12px 0; color: #ff9ba8; }
+#message:not(:empty), .notice { margin: 12px 0; color: var(--muted); }
+.notice { color: #ff9ba8; }
 .hint, .summary { font-size: 14px; margin-top: 13px; }
 .panel { margin-top: 20px; border-radius: 16px; background: var(--surface); border: 1px solid var(--border); box-shadow: 0 3px 7px #13274d04; overflow: hidden; }
 .panel-head { display: flex; align-items: center; justify-content: space-between; padding: 19px 24px; gap: 12px; }
@@ -220,7 +221,7 @@ nav a.mobile-help { display: none; }
 [data-theme="light"] .toolbar { background: #fff; }
 [data-theme="light"] :is(.field input, select, .toggle) { border-color: #adbbd3; }
 [data-theme="light"] .toggle :checked + span { background: #dfe9ff; color: #1a3c93; }
-[data-theme="light"] #message:not(:empty) { color: #a71a36; }
+[data-theme="light"] .notice { color: #a71a36; }
 [data-theme="light"] .summary { background: #e7efff; color: #203e7f; border-color: #3565db; }
 [data-theme="light"] th { color: #334b70; background: #ecf2fc; }
 [data-theme="light"] tr:hover td { background: #f0f5ff; }
@@ -230,3 +231,55 @@ nav a.mobile-help { display: none; }
 [data-theme="light"] .entered { background: #e3e8ff; color: #2a4199; }
 [data-theme="light"] .left { background: #ffefcf; color: #814701; }
 [data-theme="light"] :focus-visible { outline-color: #2352d4; }
+
+/* Report controls and table navigation */
+.skip-filters {
+  position: fixed; top: 10px; left: 12px; z-index: 20; padding: 12px 16px;
+  border-radius: 8px; background: var(--surface); transform: translateY(-160%);
+}
+.skip-filters:focus { transform: none; }
+#filters, #result-title { scroll-margin-block: 24px; }
+#row-count { white-space: nowrap; }
+.table-wrap { scroll-padding-block: 54px 8px; }
+.table-wrap a { display: inline-block; border-radius: 3px; scroll-margin: 6px; }
+th { z-index: 1; }
+.chart-note { padding: 0 24px 18px; font-size: 14px; color: var(--muted); }
+.distribution { margin: 0; padding: 0 24px 22px; list-style: none; display: grid; gap: 14px; }
+.distribution li { display: grid; grid-template-columns: 8em 1fr 3ch; gap: 14px; align-items: center; }
+.distribution strong { font: 14px "IBM Plex Mono", monospace; text-align: right; }
+.distribution div { height: 14px; background: var(--border); border-radius: 4px; }
+.distribution i { display: block; min-width: 2px; height: 100%; border-radius: inherit; background: var(--blue); }
+@media (max-width: 760px) {
+  .distribution { padding: 0 15px 18px; font-size: 13px; }
+  .distribution li { gap: 8px; grid-template-columns: 7.4em 1fr 3ch; }
+  .distribution strong { font-size: 13px; }
+  .panel-head { flex-wrap: wrap; gap: 5px 12px; }
+  .search .field:first-child, .history .field, .search .toggle { flex-basis: 100%; }
+  .search .toggle label { flex: 1; text-align: center; }
+  .search .apply { flex-grow: 1; }
+  .search .table-wrap { scroll-padding-block: 8px; max-height: 72vh; }
+  .search :is(table, tbody) { display: block; }
+  .search thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .search tr { display: grid; grid-template-columns: auto 1fr; padding: 16px; gap: 8px 12px; border-top: 1px solid var(--border); }
+  .search td { padding: 0; border: none; min-width: 0; overflow-wrap: anywhere; }
+  .search td:first-child {
+    align-self: start; color: var(--blue); font-weight: 600; font-size: 14px;
+    padding: 4px 7px; border: 1px solid var(--border); border-radius: 6px;
+  }
+  .search td:first-child::before { content: "#"; }
+  .search td small { min-width: 0; font-size: 12px; }
+  .search td a { font-weight: 600; min-height: 44px; }
+  .search td:nth-child(n+3) { grid-column: 1/-1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; }
+  .search td:nth-child(n+3)::before { content: attr(data-label); font: 12px/1.5 "DM Sans", sans-serif; color: var(--muted); white-space: normal; }
+  .search td:nth-child(3) { padding-top: 9px; border-top: 1px solid var(--border); }
+  .search tr:hover td { background: transparent; }
+  .search td.number { white-space: normal; }
+}
+@media (max-width: 600px) {
+  .field :is(input, select) { font-size: 16px; }
+  .search .field:not(:first-child) { flex: 1 1 42%; }
+  .history .apply { width: 100%; }
+  .toggle span { padding-inline: 8px; }
+  .compare .field, .countries .field { flex-basis: 45%; }
+  .countries .field:first-child { flex-basis: 100%; }
+}

@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="htmx-config" content='{"historyRestoreAsHxRequest":false}'>
   <title><%= page.label %> | TOP500 Explorer</title>
   <%- include('theme') %>
   <link rel="stylesheet" href="/style.css">
@@ -11,8 +12,9 @@
   <script defer src="/explorer.js"></script>
 </head>
 <body class="<%= page.slug %>">
+  <a class="skip-filters" href="#filters">Skip to filters</a>
   <%- include('sidebar') %>
-  <main hx-history-elt>
+  <main hx-history-elt hx-history="false">
     <div class="toolbar"><a href="/">Home</a>
       <span class="slash">/</span><b><%= page.label %></b>
       <span class="coverage">18 editions <i></i> 9,000 entries</span>

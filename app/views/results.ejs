@@ -1,0 +1,54 @@
+<div id="results">
+<% if (report.warning) { %>
+  <p class="notice" role="alert" tabindex="-1"><%= report.warning %></p>
+<% } else { %>
+<% if (page.units && unit === 'tf') { %><p class="hint">Estimate based on published samples. Source values divided by 1,000.</p><% } %>
+<% if (report.summary) { %><p class="summary" tabindex="-1"><%= report.summary %></p><% } %>
+<% for (const chart of report.charts || []) { %>
+  <article class="panel">
+    <div class="panel-head"><h2><%= chart.title %></h2><span><%= chart.subtitle %></span></div>
+    <% if (chart.type === 'distribution') { %>
+      <ol class="distribution">
+        <% chart.labels.forEach((label, i) => { const n = chart.series[0].data[i]; %>
+          <li><span><%= label %></span><div aria-hidden="true"><i style="width:<%= n / chart.series[0].data[0] * 100 %>%"></i></div><strong><%= n %></strong></li>
+        <% }) %>
+      </ol>
+    <% } else { %>
+    <div class="plot"><canvas role="img" aria-label="<%= chart.title %>" data-plot="<%= JSON.stringify(chart) %>"></canvas></div>
+    <% } %>
+    <% if (chart.note) { %><p class="chart-note"><%= chart.note %></p><% } %>
+  </article>
+<% } %>
+<article class="panel">
+  <div class="panel-head"><h2 id="result-title" tabindex="-1" aria-describedby="row-count"><%= report.caption %></h2><span id="row-count"><%= report.records.length %> <%= report.records.length === 1 ? 'row' : 'rows' %></span></div>
+  <% if (!report.records.length) { %>
+    <p class="empty">No entries match these filters. Try another selection.</p>
+  <% } else { %>
+  <div class="table-wrap" tabindex="<%= ['search', 'compare'].includes(page.slug) ? -1 : 0 %>">
+    <table aria-label="<%= report.caption %>">
+      <thead><tr>
+      <% report.columns.forEach((label, i) => { %>
+        <th scope="col" class="<%= report.numeric.includes(i) ? 'number' : '' %>"><%= label %></th>
+      <% }) %>
+      </tr></thead>
+      <tbody>
+      <% for (const row of report.records) { %>
+        <tr>
+        <% row.forEach((value, i) => { %>
+          <td data-label="<%= report.columns[i] %>" class="<%= report.numeric.includes(i) ? 'number' : '' %>">
+            <% if (value != null && typeof value === 'object') { %>
+              <a data-system="<%= value.id %>" href="/history?system=<%= value.id %>"><%= value.name %></a> <small><%= value.detail %></small>
+            <% } else if (page.slug === 'compare' && i === 3) { %>
+              <span class="movement <%= value.split(' ')[0].toLowerCase() %>"><%= value %></span>
+            <% } else { %><%= typeof value === 'number' ? format(value) : value ?? 'N/A' %><% } %>
+          </td>
+        <% }) %>
+        </tr>
+      <% } %>
+      </tbody>
+    </table>
+  </div>
+  <% } %>
+</article>
+<% } %>
+</div>

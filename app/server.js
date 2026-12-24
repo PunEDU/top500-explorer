@@ -30,16 +30,23 @@ app.get('/:slug', async (req, res, next) => {
     report = await page.load(req.query, context);
   } catch (error) {
     if (!(error instanceof InputError)) return next(error);
-    const message = '<div class="notice" role="alert">' + error.message + '</div>';
-    if (req.get('HX-Request')) {
-      return res.status(422).set('HX-Retarget', '#message').send(message);
+    // Rebuild the controls for direct links, retaining rejected input for correction.
+    // Never send default charts or rows alongside an error.
+    const { fields, submit } = await page.load({}, context);
+    for (const field of fields || []) {
+      const input = req.query[field.name];
+      if (typeof input !== 'string') continue;
+      field.value = input;
+      if (field.options && !field.options.some(item => String(item.value) === input)) {
+        field.options.unshift({ value: input, label: 'Invalid selection (' + input + ')' });
+      }
     }
-    report = await page.load({}, context);
-    report.warning = error.message;
-    res.status(422);
+    report = { fields, submit, warning: error.message };
+    res.status(422).set('HX-Push-Url', 'false');
   }
-  res.vary('HX-Request');
-  res.render(req.get('HX-Request') ? 'report' : 'page', { ...context, report });
+  res.vary('HX-Request').vary('HX-Target');
+  const fragment = req.get('HX-Target') === 'results' ? 'results' : 'report';
+  res.render(req.get('HX-Request') ? fragment : 'page', { ...context, report });
 });
 
 app.get('/', async (req, res) => {

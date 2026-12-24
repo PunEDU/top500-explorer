@@ -90,8 +90,31 @@ document.addEventListener('htmx:beforeSwap', event => {
   }
 });
 
+function pending(message) {
+  document.getElementById('results').hidden = true;
+  document.getElementById('message').textContent = message;
+}
+
+// Keep the form mounted while HTMX replaces only results. A later edit wins
+// even if an earlier request is still in flight.
+document.addEventListener('input', event => {
+  if (!event.target.matches('.search #filters :is(select, input[type=number]), .history input[name=system]')) return;
+  htmx.trigger(document.getElementById('report'), 'htmx:abort');
+  pending('Select ' + event.target.form.querySelector('.apply').textContent + ' to apply your changes.');
+});
+document.addEventListener('htmx:beforeRequest', () => pending(''));
+document.addEventListener('htmx:afterSwap', event => {
+  const results = document.getElementById('results');
+  const submitted = event.detail.requestConfig?.triggeringEvent?.type === 'submit';
+  const heading = results.querySelector('#result-title');
+  if (submitted && document.body.matches('.search, .history')) {
+    const target = results.querySelector('.notice') || (document.body.matches('.history')
+      ? results.querySelector('.summary') : heading);
+    target?.focus();
+  }
+});
 function connectionError() {
-  document.getElementById('message').textContent = 'Could not load this report. Please try again.';
+  pending('Could not load this report. Please try again.');
 }
 document.addEventListener('htmx:responseError', connectionError);
 document.addEventListener('htmx:sendError', connectionError);
@@ -104,3 +127,39 @@ document.addEventListener('htmx:historyRestore', renderCharts);
 window.addEventListener('resize', renderCharts);
 document.addEventListener('sidebarresize', renderCharts);
 document.fonts.ready.then(renderCharts);
+
+// Ensure keyboard focus clears the sticky column headings and the viewport edges.
+document.addEventListener('focusin', event => {
+  const link = event.target.closest('a[data-system]');
+  if (!link || !link.matches(':focus-visible')) return;
+  const box = link.getBoundingClientRect();
+  const wrap = link.closest('.table-wrap');
+  const top = Math.max(0, wrap.querySelector('th').getBoundingClientRect().bottom);
+  const bottom = Math.min(innerHeight, wrap.getBoundingClientRect().bottom);
+  if (box.top < top + 6 || box.bottom > bottom - 6) {
+    link.scrollIntoView({ block: 'center', inline: 'nearest' });
+  }
+});
+
+// Keep the return point on this browser history entry, independent of other searches.
+document.addEventListener('click', event => {
+  const link = event.target.closest('a[data-system]');
+  if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  const wrap = link.closest('.table-wrap');
+  const position = { id: link.dataset.system, top: wrap.scrollTop, left: wrap.scrollLeft, y: scrollY };
+  history.replaceState({ ...history.state, position }, '');
+});
+async function restoreSelection() {
+  const position = history.state?.position;
+  if (!position) return;
+  await document.fonts.ready;
+  const link = document.querySelector('a[data-system="' + CSS.escape(position.id) + '"]');
+  if (!link) return;
+  const wrap = link.closest('.table-wrap');
+  wrap.scrollTo(position.left, position.top);
+  window.scrollTo(0, position.y);
+  link.focus({ preventScroll: true });
+  link.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+}
+window.addEventListener('pageshow', restoreSelection);
+document.addEventListener('htmx:historyRestore', restoreSelection);
