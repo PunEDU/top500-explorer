@@ -2,6 +2,7 @@ import { continents } from '../queries/continents.js';
 import { history } from '../queries/history.js';
 import { countrySegments } from '../queries/countrySegments.js';
 import { search } from '../queries/search.js';
+import { compare } from '../queries/compare.js';
 import { segments } from '../queries/segments.js';
 
 export const catalogue = [
@@ -20,4 +21,7 @@ export const catalogue = [
   { slug: 'search', label: 'Rank search', title: 'Search by rank',
     description: 'Both endpoints are included. Select a system to open its ranking history.',
     icon: 'search', units: true, load: search },
+  { slug: 'compare', label: 'Rank comparison', title: 'Rank comparison',
+    description: 'Compare any two editions. Movement is measured from the earlier list to the later one.',
+    icon: 'git-compare', load: compare },
 ];
