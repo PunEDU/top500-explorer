@@ -1,5 +1,5 @@
 import { rows } from '../db.js';
-import { edition, InputError } from '../reports.js';
+import { edition, InputError, select, systemName } from '../reports.js';
 
 function movement(before, after) {
   if (before == null) return 'Entered';
@@ -11,6 +11,19 @@ function movement(before, after) {
 export async function compare(query) {
   const first = await edition(query, 'first', 'Edition A', 1);
   const second = await edition(query, 'second', 'Edition B');
+  const filter = select('movement', 'Movement', [
+    { value: 'all', label: 'All movements' },
+    { value: 'up', label: 'Up' },
+    { value: 'down', label: 'Down' },
+    { value: 'unchanged', label: 'Unchanged' },
+    { value: 'entered', label: 'Entered' },
+    { value: 'left', label: 'Left list' },
+  ], query.movement);
+  const sort = select('sort', 'Sort by', [
+    { value: 'rank', label: 'Latest rank' },
+    { value: 'gained', label: 'Most places gained' },
+    { value: 'lost', label: 'Most places lost' },
+  ], query.sort);
   if (first.value === second.value) throw new InputError('Select two different editions.');
   // Options are in reverse date order, independent of the source list numbers.
   const [later, earlier] = first.options.filter(item =>
@@ -28,14 +41,22 @@ export async function compare(query) {
     [earlier.value, later.value, earlier.value, later.value, earlier.value, later.value]);
   const entered = data.filter(row => row.previous_rank == null).length;
   const left = data.filter(row => row.current_rank == null).length;
+  const visible = data.filter(row => filter.value === 'all' ||
+    movement(row.previous_rank, row.current_rank).toLowerCase().startsWith(filter.value));
+  if (sort.value !== 'rank') {
+    // Entries and exits have no numeric change. Put them after comparable ranks.
+    const delta = row => row.previous_rank == null || row.current_rank == null
+      ? -Infinity : (row.previous_rank - row.current_rank) * (sort.value === 'gained' ? 1 : -1);
+    visible.sort((a, b) => delta(b) - delta(a));
+  }
   return {
-    fields: [first, second],
-    summary: (data.length - entered - left) + ' on both lists · ' + entered + ' entered · ' + left + ' left',
+    fields: [first, second, filter, sort],
+    summary: 'Showing ' + visible.length + ' of ' + data.length + ' systems · ' + (data.length - entered - left) + ' on both lists · ' + entered + ' entered · ' + left + ' left',
     caption: earlier.label + ' to ' + later.label,
     columns: ['System', earlier.label, later.label, 'Movement'],
     numeric: [1, 2],
-    records: data.map(row => [
-      { id: row.system_id, name: '#' + row.system_id, detail: row.computer },
+    records: visible.map(row => [
+      { id: row.system_id, name: '#' + row.system_id, detail: systemName(row) },
       row.previous_rank ?? '—', row.current_rank ?? '—', movement(row.previous_rank, row.current_rank),
     ]),
   };
