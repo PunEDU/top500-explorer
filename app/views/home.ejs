@@ -11,17 +11,17 @@
 </head>
 <body id="top" class="home">
   <a class="skip" href="#reports">Skip to reports</a>
+  <%- include('sidebar', { page: null }) %>
+  <div class="home-content">
   <div class="mast">
     <div class="wrap bar">
-      <%- include('brand') %>
-      <button id="nav-toggle" aria-label="Menu" aria-controls="links" aria-expanded="false"><img src="/icons/menu.svg" alt=""></button>
-      <nav id="links" aria-label="Main">
-        <a href="#top" aria-current="location">Home</a>
+      <nav id="links" aria-label="On this page">
+        <a href="#top" aria-current="location">Overview</a>
         <a href="#reports">Reports</a>
         <a href="#guide">How it works</a>
         <a href="#glossary">Glossary</a>
       </nav>
-      <a class="outline" href="/search">View rankings <img src="/icons/arrow-up-right.svg" alt=""></a>
+      <a class="outline" href="/search">Open rank search <img src="/icons/arrow-right.svg" alt=""></a>
     </div>
     <div id="progress"></div>
   </div>
@@ -53,21 +53,21 @@
     <section id="reports" class="wrap block">
       <div class="eyebrow">Reports</div>
       <h2>What would you like to find out?</h2>
-      <p>Pick a question to open a report. Change the filters to explore your own example.</p>
-      <div class="grid">
-        <% for (const [slug, question, hint] of [
-          ['search', 'Which machines are the fastest?', 'Start with the top 10 or enter a rank range.'],
-          ['history', 'How did one machine rank over time?', 'Follow a system across all 18 lists.'],
-          ['compare', 'Which machines moved up or down?', 'Compare two lists, including new entries and exits.'],
-          ['performance', 'How has computing power grown?', 'Compare measured and peak speeds by list or year.'],
-          ['continents', 'Where are the machines located?', 'See each continent’s share of one list.'],
-          ['countries', 'How do two countries compare?', 'Compare machine counts, total speeds and averages.'],
-          ['country', 'Who uses the machines in a country?', 'Count systems by sector in a chosen list.'],
-          ['segments', 'Which sectors have the most power?', 'See total theoretical speed by sector for each list.']
+      <div class="report-list">
+        <% for (const [slug, question] of [
+          ['search', 'Which machines are the fastest?'],
+          ['history', 'How has one machine’s rank changed?'],
+          ['compare', 'Which machines moved up or down?'],
+          ['performance', 'How fast are the top 500 together?'],
+          ['continents', 'Which continent hosts the most machines?'],
+          ['countries', 'How do two countries compare?'],
+          ['country', 'Who uses the machines in a country?'],
+          ['segments', 'Which sector has the most computing power?']
         ]) { const item = catalogue.find(entry => entry.slug === slug); %>
-          <a class="tile reveal" href="/<%= slug %>">
-            <div><img src="/icons/<%= item.icon %>.svg" alt=""><%= item.label %><img src="/icons/arrow-up-right.svg" alt=""></div>
-            <h3><%= question %></h3><span><%= hint %></span>
+          <a class="report-link reveal" href="/<%= slug %>">
+            <img class="report-icon" src="/icons/<%= item.icon %>.svg" alt="">
+            <span><strong><%= item.label %></strong><small><%= question %></small></span>
+            <span class="open-action">Open <img src="/icons/arrow-right.svg" alt=""></span>
           </a>
         <% } %>
       </div>
@@ -121,5 +121,6 @@
     <a href="https://www.top500.org/project/top500_description/">TOP500 definitions ↗</a>
     <a href="#top">Back to top ↑</a>
   </footer>
+  </div>
 </body>
 </html>

@@ -55,11 +55,6 @@ function renderCharts() {
   }
 }
 
-document.addEventListener('click', event => {
-  const menu = event.target.closest('#menu');
-  if (menu) menu.setAttribute('aria-expanded', menu.getAttribute('aria-expanded') !== 'true');
-});
-
 document.addEventListener('htmx:beforeSwap', event => {
   if (event.detail.xhr.status === 422) {
     event.detail.shouldSwap = true;

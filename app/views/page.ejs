@@ -10,27 +10,7 @@
   <script defer src="/explorer.js"></script>
 </head>
 <body class="<%= page.slug %>">
-  <aside id="sidebar">
-    <%- include('brand') %>
-    <button id="menu" aria-expanded="false" aria-controls="navigation" aria-label="Toggle navigation"><img src="/icons/menu.svg" alt=""></button>
-    <nav id="navigation" aria-label="Reports">
-      <a href="/"><img src="/icons/house.svg" alt="">Home</a>
-      <a href="/#glossary" class="mobile-help"><img src="/icons/book-open.svg" alt="">Glossary</a>
-      <% for (const [index, item] of catalogue.entries()) { %>
-        <% if (index === 0 || index === 5) { %>
-          <div class="section"><%= index === 0 ? 'Reports' : 'Compare & explore' %></div>
-        <% } %>
-        <a href="/<%= item.slug %>" <%- page === item ? 'aria-current="page"' : '' %>>
-          <img src="/icons/<%= item.icon %>.svg" alt=""><%= item.label %>
-        </a>
-      <% } %>
-    </nav>
-    <div class="source">
-      <span>Dataset</span>
-      <strong>Jun 2018 – Nov 2026</strong>
-      <a href="https://www.top500.org/lists/top500/" target="_blank" rel="noopener">TOP500 lists <img src="/icons/arrow-up-right.svg" alt=""></a>
-    </div>
-  </aside>
+  <%- include('sidebar') %>
   <main>
     <div class="toolbar"><a href="/">Home</a>
       <span class="slash">/</span><b><%= page.label %></b>

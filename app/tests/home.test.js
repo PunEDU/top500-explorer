@@ -10,8 +10,12 @@ test('home explains the archive and links all eight reports', async () => {
   assert.match(html, /<html lang="en">/);
   assert.match(html, /supercomputers/);
   for (const count of ['1,516','49','18','9,000']) assert.ok(html.includes('<strong>' + count + '</strong>'));
-  const reports = Array.from(html.matchAll(/class="tile reveal" href="\/([a-z]+)"/g), match => match[1]);
+  const reports = Array.from(html.matchAll(/class="report-link reveal" href="\/([a-z]+)"/g), match => match[1]);
   assert.deepEqual(reports.sort(), ['compare','continents','countries','country','history','performance','search','segments']);
+  const sidebar = html.match(/<aside id="sidebar">([\s\S]*?)<\/aside>/)[1];
+  assert.match(sidebar, /href="\/" title="Home" aria-current="page"/);
+  for (const slug of reports) assert.ok(sidebar.includes('href="/' + slug + '"'));
+  assert.equal(html.match(/class="open-action">Open/g).length, reports.length);
   assert.equal(html.match(/<circle /g).length, 13);
   assert.ok(html.includes('/history?system=179397'));
 });

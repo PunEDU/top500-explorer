@@ -1,26 +1,7 @@
-const toggle = document.querySelector('#nav-toggle');
 const links = [...document.querySelectorAll('#links a')];
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const progress = document.querySelector('#progress');
 const sections = links.map(link => document.querySelector(link.hash));
-
-function closeMenu() {
-  toggle.setAttribute('aria-expanded', 'false');
-}
-document.addEventListener('click', event => {
-  if (toggle.contains(event.target)) {
-    toggle.setAttribute('aria-expanded', toggle.getAttribute('aria-expanded') !== 'true');
-  } else closeMenu();
-});
-document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
-    closeMenu();
-    toggle.focus();
-  }
-});
-document.addEventListener('focusin', event => {
-  if (!event.target.closest('.bar')) closeMenu();
-});
 
 function updateLocation() {
   const height = document.documentElement.scrollHeight - innerHeight;
