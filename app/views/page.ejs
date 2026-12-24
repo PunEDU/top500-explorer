@@ -11,9 +11,10 @@
 </head>
 <body class="<%= page.slug %>">
   <aside id="sidebar">
-    <a class="brand" href="/"><span class="mark"><i></i><i></i><i></i></span>TOP500 <span>Explorer</span></a>
+    <%- include('brand') %>
     <button id="menu" aria-expanded="false" aria-controls="navigation" aria-label="Toggle navigation"><img src="/icons/menu.svg" alt=""></button>
     <nav id="navigation" aria-label="Reports">
+      <a href="/"><img src="/icons/house.svg" alt="">Home</a>
       <% for (const [index, item] of catalogue.entries()) { %>
         <% if (index === 0 || index === 5) { %>
           <div class="section"><%= index === 0 ? 'Reports' : 'Compare & explore' %></div>
@@ -30,9 +31,10 @@
     </div>
   </aside>
   <main>
-    <div class="toolbar"><span><%= catalogue.indexOf(page) < 5 ? 'Reports' : 'Compare & explore' %></span>
+    <div class="toolbar"><a href="/">Home</a>
       <span class="slash">/</span><b><%= page.label %></b>
       <span class="coverage">18 editions <i></i> 9,000 entries</span>
+      <a href="/#glossary" class="guide-link">Glossary</a>
     </div>
     <section class="content">
       <header><h1><%= page.title %></h1><p><%= page.description %></p></header>

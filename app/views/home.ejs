@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="<%= th ? 'th' : 'en' %>">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TOP500 Explorer | <%= t('Supercomputer rankings', 'อันดับซูเปอร์คอมพิวเตอร์') %></title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/home.css">
+  <script defer src="/home.js"></script>
+  <script defer src="/globe.js"></script>
+</head>
+<body id="top" class="home">
+  <a class="skip" href="#reports"><%= t('Skip to reports','ไปที่รายงาน') %></a>
+  <div class="mast">
+    <div class="wrap bar">
+      <%- include('brand') %>
+      <button id="nav-toggle" aria-label="<%= t('Menu','เมนู') %>" aria-controls="links" aria-expanded="false"><img src="/icons/menu.svg" alt=""></button>
+      <nav id="links" aria-label="<%= t('Main','เมนูหลัก') %>">
+        <a href="#top" aria-current="location"><%= t('Home','หน้าแรก') %></a>
+        <a href="#reports"><%= t('Reports','รายงาน') %></a>
+        <a href="#guide"><%= t('How it works','วิธีใช้งาน') %></a>
+        <a href="#glossary"><%= t('Glossary','คำศัพท์') %></a>
+      </nav>
+      <a class="language" href="<%= th ? '/' : '/?lang=th' %>" lang="<%= th ? 'en' : 'th' %>"><img src="/icons/languages.svg" alt=""><%= t('ไทย','English') %></a>
+      <a class="outline" href="/search"><%= t('View rankings','ดูอันดับ') %> <img src="/icons/arrow-up-right.svg" alt=""></a>
+    </div>
+    <div id="progress"></div>
+  </div>
+  <main>
+    <section class="sky">
+      <div class="wrap hero">
+        <div class="intro">
+          <div class="eyebrow"><%= t('Global rankings','อันดับโลก') %> <b></b> <%= stats.oldest.slice(0,4) %> – <%= stats.newest.slice(0,4) %></div>
+          <h1><% if (th) { %>สำรวจอันดับ<br><em>ซูเปอร์คอมพิวเตอร์</em><br>ที่เร็วที่สุดในโลก<% } else { %>Explore the<br>world’s fastest<br><em>supercomputers.</em><% } %></h1>
+          <p><%= t('TOP500 ranks 500 supercomputers twice a year. Track a machine’s rank, compare countries, and see how computing power has changed since 2018.', 'TOP500 จัดอันดับซูเปอร์คอมพิวเตอร์ 500 เครื่องปีละสองครั้ง ใช้เว็บนี้ติดตามอันดับแต่ละเครื่อง เปรียบเทียบประเทศ และดูว่าพลังประมวลผลเปลี่ยนไปอย่างไรตั้งแต่ปี 2018') %></p>
+          <div class="actions">
+            <a class="primary" href="#reports"><%= t('Explore reports','เลือกรายงาน') %><img src="/icons/arrow-down.svg" alt=""></a>
+            <a class="text-link" href="#guide"><img src="/icons/circle-help.svg" alt=""><%= t('How it works','เริ่มใช้งานยังไง') %></a>
+          </div>
+        </div>
+        <canvas id="world" aria-hidden="true"></canvas>
+      </div>
+      <div class="wrap stats">
+        <% for (const [key, icon, label] of [
+          ['systems', 'cpu', t('Unique systems','เครื่องไม่ซ้ำกัน')],
+          ['countries', 'earth', t('Countries','ประเทศ')],
+          ['editions', 'calendar-days', t('List editions','รอบจัดอันดับ')],
+          ['entries', 'database', t('Ranking entries','รายการจัดอันดับ')]
+        ]) { %>
+          <div><img src="/icons/<%= icon %>.svg" alt=""><strong><%= format(stats[key]) %></strong><span><%= label %></span></div>
+        <% } %>
+      </div>
+    </section>
+    <section id="reports" class="wrap block">
+      <div class="eyebrow"><%= t('Reports','รายงาน') %></div>
+      <h2><%= t('What would you like to find out?', 'คุณอยากรู้อะไรเกี่ยวกับซูเปอร์คอมพิวเตอร์') %></h2>
+      <p><%= t('Pick a question to open a report. Change the filters to explore your own example.', 'เลือกคำถามเพื่อเปิดรายงานภาษาอังกฤษ แล้วเปลี่ยนตัวกรองเพื่อดูข้อมูลที่สนใจ') %></p>
+      <div class="grid">
+        <% for (const [slug, question, hint] of [
+          ['search', t('Which machines are the fastest?', 'เครื่องไหนเร็วที่สุด'), t('Start with the top 10 or enter a rank range.', 'เริ่มจาก 10 อันดับแรก หรือกรอกอันดับต่ำสุดและสูงสุด')],
+          ['history', t('How did one machine rank over time?', 'อันดับของเครื่องหนึ่งเปลี่ยนไปอย่างไร'), t('Follow a system across all 18 lists.', 'เลือกเครื่องเพื่อดูกราฟและตารางทั้ง 18 รอบ')],
+          ['compare', t('Which machines moved up or down?', 'เครื่องไหนอันดับขึ้นหรือลง'), t('Compare two lists, including new entries and exits.', 'เลือกสองรอบเพื่อดูอันดับที่เปลี่ยน เครื่องเข้าใหม่ และเครื่องที่หายไป')],
+          ['performance', t('How has computing power grown?', 'พลังประมวลผลเพิ่มขึ้นแค่ไหน'), t('Compare measured and peak speeds by list or year.', 'ดูความเร็วที่วัดได้และค่าสูงสุดทางทฤษฎีรายรอบหรือสิ้นปี')],
+          ['continents', t('Where are the machines located?', 'ทวีปไหนมีเครื่องมากที่สุด'), t('See each continent’s share of one list.', 'เลือกรอบเพื่อดูจำนวนและสัดส่วนของแต่ละทวีป')],
+          ['countries', t('How do two countries compare?', 'สองประเทศต่างกันอย่างไร'), t('Compare machine counts, total speeds and averages.', 'เทียบจำนวนเครื่อง ความเร็วรวม และค่าเฉลี่ยต่อเครื่อง')],
+          ['country', t('Who uses the machines in a country?', 'ในแต่ละประเทศ กลุ่มไหนใช้เครื่องมากที่สุด'), t('Count systems by sector in a chosen list.', 'เลือกประเทศและรอบเพื่อดูจำนวนเครื่องแยกตามกลุ่มผู้ใช้งาน')],
+          ['segments', t('Which sectors have the most power?', 'กลุ่มไหนมีพลังประมวลผลมากที่สุด'), t('See total theoretical speed by sector for each list.', 'ดูผลรวมความเร็วสูงสุดทางทฤษฎีของแต่ละกลุ่มในทุกรอบ')]
+        ]) { const item = catalogue.find(entry => entry.slug === slug); %>
+          <a class="tile reveal" href="/<%= slug %>">
+            <div><img src="/icons/<%= item.icon %>.svg" alt=""><%= item.label %><img src="/icons/arrow-up-right.svg" alt=""></div>
+            <h3><%= question %></h3><span><%= hint %></span>
+          </a>
+        <% } %>
+      </div>
+    </section>
+    <section id="guide" class="block wrap">
+      <div class="reveal">
+        <div class="eyebrow"><%= t('How it works','วิธีใช้งาน') %></div>
+        <h2><%= t('Follow one machine', 'ลองติดตามเครื่องหนึ่ง') %></h2>
+        <ol>
+          <li><a href="/search?min=1&max=10&edition=60"><%= t('Open the June 2018 top 10','เปิด 10 อันดับแรกของเดือนมิถุนายน 2018') %></a> <%= t('and find IBM’s Summit at rank 1.', 'แล้วดูเครื่อง Summit ของ IBM ที่อันดับ 1') %></li>
+          <li><%= t('Select the system link marked #179397. This ID stays the same when its rank changes.', 'กดลิงก์เครื่องหมายเลข #179397 เลขนี้คือรหัสประจำเครื่อง แม้อันดับจะเปลี่ยน รหัสก็ยังเหมือนเดิม') %></li>
+          <li><%= t('Read the chart from left to right. Summit held first place for four lists. An empty spot means it did not appear in that list.', 'อ่านกราฟจากซ้ายไปขวา Summit ครองอันดับหนึ่งสี่รอบแรก จุดที่เว้นว่างหมายถึงไม่ติดอันดับในรอบนั้น') %></li>
+        </ol>
+        <a class="text-link" href="/history?system=179397"><%= t('See Summit’s full history','ดูประวัติทั้งหมดของ Summit') %> <img src="/icons/arrow-right.svg" alt=""></a>
+      </div>
+      <figure class="reveal">
+        <figcaption>Summit <span>#179397</span></figcaption>
+        <p><%= t('Rank by edition · 1 is best','อันดับแต่ละรอบ · 1 คือดีที่สุด') %></p>
+        <svg viewBox="0 0 480 225" aria-hidden="true">
+          <% for(const tick of [1,3,5,7,9]) { const y = tick*20; %>
+            <text x="0" y="<%= y+5 %>"><%= tick %></text><line x1="32" x2="470" y1="<%= y %>" y2="<%= y %>"/>
+          <% } %>
+          <polyline pathLength="1" points="<%= example.flatMap((r,i) => r.position ? [(32+i*25)+','+r.position*20] : []).join(' ') %>"/>
+          <% example.forEach((r,i) => { %>
+            <% if(r.position) { %><circle cx="<%= 32+i*25 %>" cy="<%= r.position*20 %>" r="4"/><% } else { %>
+              <text x="<%= 27+i*25 %>" y="105">–</text>
+            <% } %>
+            <% if(i%4===0) { %><text x="<%= 18+i*25 %>" y="218"><%= r.published.slice(0,4) %></text><% } %>
+          <% }) %>
+        </svg>
+      </figure>
+    </section>
+    <section id="glossary" class="wrap block">
+      <div class="eyebrow"><%= t('Glossary','คำศัพท์') %></div>
+      <h2><%= t('Reading the rankings','อ่านผลการจัดอันดับ') %></h2>
+      <dl>
+        <% for (const [label, description] of [
+          ['Edition', t('One list of 500 machines, published in June or November. The same machine can appear in several editions.', 'การจัดอันดับ 500 เครื่องหนึ่งรอบในเดือนมิถุนายนหรือพฤศจิกายน เครื่องเดิมปรากฏได้หลายรอบ')],
+          ['Rank & System ID', t('Rank is a position from 1 to 500. The ID after # identifies the machine across lists.', 'Rank คือลำดับที่ 1 ถึง 500 ส่วนเลขหลัง # คือรหัสประจำเครื่องที่ใช้ตามหาเครื่องเดิมในรอบอื่น')],
+          ['Segment', t('The sector that uses the machine, such as research, industry or government.', 'กลุ่มผู้ใช้งานเครื่อง เช่น หน่วยงานวิจัย ภาคอุตสาหกรรม หรือภาครัฐ')],
+          ['Rmax', t('The speed the machine achieved in the benchmark test. TOP500 uses this result to rank machines.', 'ความเร็วที่วัดได้จากการทดสอบ เป็นค่าที่ใช้จัดอันดับเครื่อง')],
+          ['Rpeak', t('The maximum speed the hardware could reach in theory. Compare it with Rmax to see the gap.', 'ความเร็วสูงสุดที่ฮาร์ดแวร์ทำได้ตามทฤษฎี ลองเทียบกับ Rmax เพื่อดูส่วนต่างจากผลทดสอบ')],
+          ['TFlop/s', t('One trillion floating-point operations per second. Reports show the original data by default. Estimated TFlop/s divides those values by 1,000 based on sample comparisons.', 'หนึ่งล้านล้านการคำนวณเลขทศนิยมต่อวินาที ค่าเริ่มต้นคือข้อมูลต้นฉบับ ส่วน Est. TFlop/s เป็นค่าประมาณที่หารด้วย 1,000 จากการเทียบตัวอย่าง')]
+        ]) { %><div class="reveal"><dt><%= label %></dt><dd><%= description %></dd></div><% } %>
+      </dl>
+    </section>
+  </main>
+  <footer class="wrap">
+    <span><%= month(stats.oldest) %> – <%= month(stats.newest) %></span>
+    <a href="https://yo-1.ct.ntust.edu.tw/Courses/SE/2026Final/data/data.tsv"><%= t('Course data (TSV)','ข้อมูลรายวิชา (TSV)') %></a>
+    <a href="https://www.top500.org/project/top500_description/"><%= t('TOP500 definitions','นิยามของ TOP500') %> ↗</a>
+    <a href="#top"><%= t('Back to top','กลับขึ้นด้านบน') %> ↑</a>
+  </footer>
+</body>
+</html>

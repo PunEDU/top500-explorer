@@ -42,7 +42,20 @@ app.get('/:slug', async (req, res, next) => {
   res.render(req.get('HX-Request') ? 'report' : 'page', { ...context, report });
 });
 
-app.get('/', (req, res) => res.redirect('/segments'));
+app.get('/', async (req, res) => {
+  const th = req.query.lang === 'th';
+  const [stats] = await rows(`
+    SELECT COUNT(DISTINCT system_id) AS systems, COUNT(DISTINCT country) AS countries,
+           COUNT(DISTINCT edition_id) AS editions, COUNT(*) AS entries,
+           MIN(published) AS oldest, MAX(published) AS newest
+    FROM observations`);
+  const example = await rows(`
+    SELECT e.published, r.position FROM editions e
+    LEFT JOIN rankings r ON e.edition_id = r.edition_id AND r.system_id = 179397
+    ORDER BY e.published`);
+  res.render('home', { catalogue, stats, example, format, month, th,
+    t: (english, thai) => th ? thai : english });
+});
 app.use((req, res) => res.status(404).send('Report not found. <a href="/">Open the explorer</a>'));
 app.use((error, req, res, next) => {
   console.error(error.message);

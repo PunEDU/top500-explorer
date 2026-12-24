@@ -19,6 +19,8 @@ Stop with Ctrl+C. Run `docker compose up` again to reuse the database. For devel
 
 ## Explore the reports
 
+Start at [Home](http://127.0.0.1:18500/), or open the [Thai guide](http://127.0.0.1:18500/?lang=th). Pick a question to open one of eight English reports. The walkthrough uses Summit's actual rankings and the glossary explains [TOP500 performance terms](https://www.top500.org/project/top500_description/). The animated globe uses a compact land mask derived from [Natural Earth 1:110m land](https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/). The connections are illustrative. The page respects reduced motion settings.
+
 | Report | How to use it |
 | --- | --- |
 | Rpeak by segment | Compare stacked totals across dates, then read the table from the newest edition to the oldest. Within each edition, totals descend with alphabetical ties. |
@@ -32,7 +34,7 @@ Stop with Ctrl+C. Run `docker compose up` again to reuse the database. For devel
 
 ## Verification
 
-Run `docker compose exec web npm test` in a second terminal in the project directory while the app is running. The eight integration tests use the same Express endpoints as HTMX. The [health check](http://127.0.0.1:18500/health) returns an entry count of 9,000.
+Run `docker compose exec web npm test` in a second terminal in the project directory while the app is running. Tests cover both home languages and the eight report endpoints used by HTMX. The [health check](http://127.0.0.1:18500/health) returns an entry count of 9,000.
 
 The source has 18 editions of 500 systems and 1,516 distinct system IDs. Cross-checks against the TSV covered all 9,000 rank rows, 107 segment groups, the performance and continent reports for every edition, and five countries across 18 editions. Browser checks used Chrome at desktop and mobile viewport widths. In a separate MySQL volume, disconnecting before COMMIT left zero ranking rows. A retry loaded 9,000 and the next run skipped the completed import.
 
