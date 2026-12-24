@@ -1,15 +1,19 @@
   <aside id="sidebar">
-    <button id="menu" aria-expanded="false" aria-controls="navigation" aria-label="Toggle navigation"><img src="/icons/menu.svg" alt=""><span>Menu</span></button>
-    <%- include('brand') %>
+    <div class="sidebar-head">
+      <button id="menu" type="button" aria-expanded="true" aria-controls="navigation" aria-label="Collapse sidebar">
+        <img src="/icons/panel-left-close.svg" alt="">
+      </button>
+      <%- include('brand') %>
+    </div>
     <nav id="navigation" aria-label="Reports">
-      <a href="/" title="Home" <%- !page ? 'aria-current="page"' : '' %>><img src="/icons/house.svg" alt=""><span>Home</span></a>
+      <a href="/" <%- !page ? 'aria-current="page"' : '' %>><img src="/icons/house.svg" alt=""><span>Home</span></a>
       <a href="/#guide" class="mobile-help"><img src="/icons/circle-help.svg" alt=""><span>How it works</span></a>
       <a href="/#glossary" class="mobile-help"><img src="/icons/book-open.svg" alt=""><span>Glossary</span></a>
       <% for (const [index, item] of catalogue.entries()) { %>
         <% if (index === 0 || index === 5) { %>
           <div class="section"><%= index === 0 ? 'Reports' : 'Compare & explore' %></div>
         <% } %>
-        <a href="/<%= item.slug %>" title="<%= item.label %>" <%- page === item ? 'aria-current="page"' : '' %>>
+        <a href="/<%= item.slug %>" <%- page === item ? 'aria-current="page"' : '' %>>
           <img src="/icons/<%= item.icon %>.svg" alt=""><span><%= item.label %></span>
         </a>
       <% } %>
@@ -21,4 +25,5 @@
     </div>
   </aside>
   <div id="shade" hidden></div>
-  <script defer src="/navigation.js"></script>
+  <div id="nav-label" aria-hidden="true" hidden></div>
+  <script src="/navigation.js"></script>

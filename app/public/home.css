@@ -112,7 +112,7 @@ footer a:last-child { margin-left:auto; }
 }
 @media (max-width:599px) {
   .bar { display:none; }
-  .mast { top:64px; }
+  html { scroll-padding-top:12px; }
   footer a:last-child { margin-left:0; }
   .report-link { padding:14px 0; gap:10px; }
   .report-link .report-icon { width:19px; }
@@ -120,7 +120,7 @@ footer a:last-child { margin-left:auto; }
   .report-link small { font-size:13px; }
   .open-action { padding:7px 9px; font-size:13px; gap:5px; }
 }
-@media (max-width:370px) {
+@container (max-width:370px) {
   .stats img { display:none; }
   .stats div { display:block; }
   .stats span { display:block; }

@@ -11,7 +11,7 @@
 </head>
 <body class="<%= page.slug %>">
   <%- include('sidebar') %>
-  <main>
+  <main hx-history-elt>
     <div class="toolbar"><a href="/">Home</a>
       <span class="slash">/</span><b><%= page.label %></b>
       <span class="coverage">18 editions <i></i> 9,000 entries</span>
