@@ -3,9 +3,6 @@ const links = [...document.querySelectorAll('#links a')];
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const progress = document.querySelector('#progress');
 const sections = links.map(link => document.querySelector(link.hash));
-try {
-  sessionStorage.setItem('guideLanguage', document.documentElement.lang);
-} catch { /* Navigation works without session storage. */ }
 
 function closeMenu() {
   toggle.setAttribute('aria-expanded', 'false');
