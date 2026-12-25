@@ -173,7 +173,7 @@ export function atlas(canvas, features, choose) {
     if(animate&&state.view==='race'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
       const start=performance.now();
       const tick=now=>{
-        const t=clamp((now-start)/500,0,1);
+        const t=clamp((now-start)/state.duration,0,1);
         paint(1-(1-t)**3);
         if(t<1)drawing=requestAnimationFrame(tick);
       };

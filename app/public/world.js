@@ -122,7 +122,7 @@ function render(animate=false){
     drill.hidden=true;
   }
   const caption=frame.label+' · '+title+(speed?' · '+units:'');
-  renderer.draw({view,rows,selected:country,caption,format,domain,percentage,metric,chartTitle:title},animate);
+  renderer.draw({duration:Math.min(500,clock.delay()*.65),view,rows,selected:country,caption,format,domain,percentage,metric,chartTitle:title},animate);
   clock?.sync(index);
   document.dispatchEvent(new CustomEvent('worldchange',{detail:{title,units,rows,frame,url:url(),view,country,caption}}));
 }
