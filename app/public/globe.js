@@ -8,11 +8,11 @@ const radius = 260;
 const tilt = 25 * rad;
 const dots = [];
 const sky = document.createElement('canvas');
+const stars = document.getElementById('stars');
 let daylight = document.documentElement.dataset.theme === 'light';
 document.addEventListener('themechange', () => {
   daylight = document.documentElement.dataset.theme === 'light';
-  sky.width = 0;
-  requestDraw();
+  starfield();
 });
 const routes = [
   [-.1,51.5, 77,28, 90], [2,49, 103,1, 142], [13,52, 116,40, 96],
@@ -22,57 +22,107 @@ const routes = [
   [-74,41, -46,-23, 70], [-122,38, -74,41, 64], [-46,-23, -.1,51.5, 96]
 ];
 
-function glow(x, y, size, color) {
-  const ramp = ctx.createRadialGradient(x,y,0,x,y,size);
-  ramp.addColorStop(0,color);
-  // Fade toward the same hue so pale backgrounds don't get a gray halo.
-  ramp.addColorStop(1, color.slice(0,7) + '00');
-  ctx.fillStyle = ramp;
-  ctx.fillRect(x-size,y-size,2*size,2*size);
+
+const gold = ['#784611','#d29837','#f1cb70','#fff4ca'];
+const silver = ['#46515f','#8c99a8','#d6e0ea','#ffffff'];
+const copper = ['#783719','#c57247','#eca47b','#ffe3ce'];
+
+function glow(c,x,y,r,color,opacity) {
+  const gradient = c.createRadialGradient(x,y,0,x,y,r);
+  gradient.addColorStop(0,color);
+  gradient.addColorStop(.26,color+'65');
+  gradient.addColorStop(1,color+'00');
+  c.globalAlpha = opacity;
+  c.fillStyle = gradient;
+  c.fillRect(x-r,y-r,2*r,2*r);
+  c.globalAlpha = 1;
 }
 
-function circle(x,y,r,color) {
-  ctx.beginPath();
-  ctx.arc(x,y,r,0,Math.PI*2);
-  ctx.fillStyle = color;
-  ctx.fill();
+// Keep the stars fixed to the hero while the Earth turns on scroll.
+function starfield() {
+  if (!stars.clientWidth) return;
+  const w = stars.width = Math.min(2400, stars.clientWidth*2);
+  const h = stars.height = Math.min(2400, stars.clientHeight*2);
+  const c = stars.getContext('2d');
+  const colors = daylight ? [gold[0],silver[0],copper[0]] : [gold[3],silver[2],copper[2],'#ffffff'];
+  let seed = 141;
+  const random = () => (seed=seed*16807%2147483647)/2147483647;
+  for (let i=0; i<w*h/1550; i++) {
+    const x=random()*w, y=random()*h, r=.35+random()**6*1.7;
+    const quiet = w<1520 ? y<h*.45 : x<w*.52;
+    const color = colors[i%colors.length];
+    c.globalAlpha = (.15+random()*.72)*(quiet ? .32 : 1)*(daylight ? .45 : 1);
+    c.fillStyle = color;
+    c.beginPath();
+    c.arc(x,y,r,0,Math.PI*2);
+    c.fill();
+    if (!quiet && i%83===0) {
+      glow(c,x,y,17,color,.31);
+      c.fillStyle = color+'bc';
+      c.fillRect(x-6,y-.6,12,1.2);
+      c.fillRect(x-.6,y-7,1.2,14);
+    }
+  }
 }
 
+function tint(gradient,stops) {
+  for (const [offset,color] of stops) gradient.addColorStop(offset,color);
+  return gradient;
+}
+
+// The stationary lighting, graticule and rim are cached at display resolution.
 function backdrop() {
   if (sky.width === canvas.width && sky.height === canvas.height) {
     ctx.drawImage(sky,-400,-400,800,800);
     return;
   }
-  let seed = 7293;
-  function random() {
-    seed = seed * 16807 % 2147483647;
-    return seed / 2147483647;
-  }
-  glow(-95,-76,310,daylight ? '#5595ff5c' : '#2c7aff91');
-  glow(136,68,280,daylight ? '#8e6aff52' : '#613aff8a');
-  for (let i=0; i<1400; i++) {
-    const a = random()*Math.PI*2;
-    const r = radius + Math.pow(random(),1.5)*134;
-    ctx.globalAlpha = random() * (394-r)/170;
-    circle(r*Math.cos(a),r*Math.sin(a),random()**4*1.35+.25,daylight ? '#4c64d4' : '#98c6ff');
-  }
-  ctx.globalAlpha = 1;
-  const sea = ctx.createRadialGradient(32,50,15,0,0,radius);
-  const stops = daylight
-    ? [[0,'#fafcff'],[.68,'#e0eeff'],[.91,'#bbd6ff'],[.98,'#98bfff'],[1,'#fff']]
-    : [[0,'#080f2a'],[.68,'#0c1941'],[.91,'#112960'],[.98,'#204994'],[1,'#75baff']];
-  for (const [offset,color] of stops) {
-    sea.addColorStop(offset,color);
-  }
-  circle(0,0,radius,sea);
-  ctx.save();
-  ctx.clip();
-  glow(-140,-190,255,daylight ? '#ffffffde' : '#196bfcc9');
-  glow(202,100,235,daylight ? '#9b85ff66' : '#591ae499');
-  glow(-87,195,270,daylight ? '#4c81db66' : '#03081cde');
-  ctx.restore();
   sky.width = sky.height = canvas.width;
-  sky.getContext('2d').drawImage(canvas,0,0);
+  const c = sky.getContext('2d');
+  c.setTransform(sky.width/800,0,0,sky.height/800,sky.width/2,sky.height/2);
+  glow(c,-159,-175,154,gold[2],.14);
+  glow(c,154,166,158,copper[2],.12);
+  c.fillStyle = tint(c.createRadialGradient(20,20,0,0,0,radius), [
+    [0,'#030304'],[.62,'#090a0d'],[.86,'#131419'],[.978,'#222328'],[1,gold[0]]
+  ]);
+  c.beginPath();
+  c.arc(0,0,radius,0,Math.PI*2);
+  c.fill();
+  c.save();
+  c.clip();
+  c.fillStyle = tint(c.createLinearGradient(-251,-73,251,70), [
+    [0,copper[2]+'00'],[.16,gold[2]+'35'],[.34,gold[1]+'0d'],[.5,'#000000a8'],
+    [.78,gold[1]+'15'],[.91,silver[2]+'26'],[1,'#00000065']
+  ]);
+  c.fillRect(-radius,-radius,radius*2,radius*2);
+  c.strokeStyle = silver[3];
+  c.globalAlpha = .075;
+  c.lineWidth = .6;
+  function ellipse(y,rx,ry,angle) {
+    c.beginPath();
+    c.ellipse(0,y,rx,ry,angle,0,Math.PI*2);
+    c.stroke();
+  }
+  for (let k=1;k<6;k++) ellipse(0,radius*k/6,radius,.15);
+  for (let k=-4;k<=4;k++) ellipse(k*53,radius*Math.cos(k*.23),72,.13);
+  c.restore();
+  c.strokeStyle = tint(c.createConicGradient(.58,0,0), [
+    [0,copper[2]],[.05,copper[3]],[.18,copper[0]],[.33,gold[0]],[.48,gold[2]],
+    [.52,gold[3]],[.62,gold[1]],[.75,silver[0]],[.92,silver[2]],[1,copper[2]]
+  ]);
+  for (const r of [radius,265,280,294]) {
+    c.lineWidth = r===radius ? 1.8 : .7;
+    c.setLineDash(r===280 ? [.9,5.4] : []);
+    c.globalAlpha = r===radius ? 1 : r===280 ? .32 : .15;
+    c.beginPath();
+    c.arc(0,0,r,0,Math.PI*2);
+    c.stroke();
+  }
+  for (const [theta,metal] of [[3.78,gold],[.82,copper]]) {
+    const x=radius*Math.cos(theta), y=radius*Math.sin(theta);
+    glow(c,x,y,63,metal[2],.46);
+    glow(c,x,y,16,metal[3],.84);
+  }
+  ctx.drawImage(sky,-400,-400,800,800);
 }
 
 // Orthographic projection, with depth for hidden points and limb shading.
@@ -91,14 +141,16 @@ function arc([fromX,fromY,toX,toY,lift], center) {
   const midX = (x+u)/2, midY = (y+v)/2;
   const d = Math.max(90,Math.hypot(midX,midY));
   const cx = midX + midX/d*lift, cy = midY + midY/d*lift-lift*.65;
-  const light = ctx.createLinearGradient(x,y,u,v);
-  light.addColorStop(0, z>0 ? (daylight ? '#2445be' : '#b7eaff') : 'transparent');
-  light.addColorStop(.5, daylight ? '#3356dcbe' : '#689aff9c');
-  light.addColorStop(1, w>0 ? (daylight ? '#6644c8' : '#dacbff') : 'transparent');
+  const light = tint(ctx.createLinearGradient(x,y,u,v), [
+    [0,z>0 ? silver[3] : 'transparent'],[.5,silver[2]+'e0'],[1,w>0 ? silver[3] : 'transparent']
+  ]);
   ctx.beginPath();
   ctx.moveTo(x,y);
   ctx.quadraticCurveTo(cx,cy,u,v);
-  ctx.lineWidth = 1.25;
+  ctx.lineWidth = 2.9;
+  ctx.strokeStyle = '#00000036';
+  ctx.stroke();
+  ctx.lineWidth = 1.42;
   ctx.strokeStyle = light;
   ctx.stroke();
 }
@@ -114,13 +166,12 @@ function draw() {
   ctx.clearRect(-400,-400,800,800);
   backdrop();
   ctx.rotate(-.15+.24*shift);
-  const tone = ctx.createLinearGradient(-225,-135,215,125);
-  const landColors = daylight ? ['#0061ae','#164fd2','#3243c1','#6726bb']
-                              : ['#91efff','#488fff','#557cff','#bb86ff'];
-  landColors.forEach((color, i) => tone.addColorStop(i/3, color));
-  ctx.fillStyle = tone;
+  const tone = tint(ctx.createLinearGradient(-250,-60,250,70), [
+    [0,copper[1]],[.055,gold[2]],[.18,gold[3]],[.26,gold[2]],[.43,gold[1]],[.51,gold[0]],
+    [.6,gold[1]],[.73,gold[2]],[.82,silver[3]],[.94,gold[1]],[1,gold[2]]
+  ]);
   // Batch similar points so the browser paints only a few gradient paths per frame.
-  const layers = Array.from({length:6}, () => new Path2D());
+  const layers = Array.from({length:4}, () => new Path2D());
   const cos = Math.cos(center), sin = Math.sin(center);
   for (const dot of dots) {
     const v = dot.front*cos+dot.side*sin;
@@ -132,26 +183,33 @@ function draw() {
     const path = layers[dot.layer];
     path.rect(x-r,y-r,2*r,2*r);
   }
+  ctx.save();
+  ctx.translate(.55,1.1);
+  ctx.fillStyle = '#000000b0';
+  for (const layer of layers.slice(1)) ctx.fill(layer);
+  ctx.restore();
   layers.forEach((path,index) => {
-    ctx.globalAlpha = [.1,.17,.55,.68,.81,.94][index];
+    ctx.fillStyle = index ? tone : gold[2];
+    ctx.globalAlpha = [.22,.8,.94,1][index];
     ctx.fill(path);
   });
   ctx.globalAlpha = 1;
-  ctx.globalCompositeOperation = daylight ? 'source-over' : 'lighter';
-  for(const route of routes) arc(route,center);
+  for (const route of routes) arc(route,center);
   for (const [lon,lat] of hubs) {
     const [x,y,z] = project(lon,lat,center);
-    if(z<=0) continue;
-    glow(x,y,26,daylight ? '#477cff95' : '#367fff');
-    glow(x,y,11,daylight ? '#2542c6' : '#86deff');
-    circle(x,y,3.4,'white');
-    ctx.lineWidth = .9;
-    ctx.strokeStyle = daylight ? '#2048b8' : '#96cbff9c';
+    if (z<=0) continue;
+    glow(ctx,x,y,29,'#ff8a4a',.65);
+    glow(ctx,x,y,11,copper[3],.92);
     ctx.beginPath();
-    ctx.arc(x,y,8,0,Math.PI*2);
+    ctx.arc(x,y,7.5,0,Math.PI*2);
+    ctx.lineWidth = 1.4;
+    ctx.strokeStyle = copper[2];
     ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(x,y,3.2,0,Math.PI*2);
+    ctx.fillStyle = silver[3];
+    ctx.fill();
   }
-  ctx.globalCompositeOperation = 'source-over';
 }
 
 const hubs = [...new Map(routes.flatMap(([a,b,c,d]) => [[a,[a,b]],[c,[c,d]]])).values()];
@@ -173,13 +231,14 @@ fetch('/land.json').then(res=>res.json()).then(rows => {
       }
       dots.push({
         side:Math.cos(lat*rad)*Math.sin(lon*rad), front:Math.cos(lat*rad)*Math.cos(lon*rad),
-        up:Math.sin(lat*rad), r:land ? 1.29 : .78,
-        layer:land ? 2+Math.floor(Math.random()*4) : i%2
+        up:Math.sin(lat*rad), r:land ? 1.88 : .83,
+        layer:land ? 1+Math.floor(Math.random()*3) : 0
       });
     }
   }
   requestDraw();
 }).catch(requestDraw);
+new ResizeObserver(starfield).observe(stars);
 addEventListener('resize',requestDraw);
 document.addEventListener('sidebarresize',requestDraw);
 addEventListener('scroll',() => { if (!reduced.matches) requestDraw(); },{passive:true});

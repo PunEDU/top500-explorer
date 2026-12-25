@@ -67,8 +67,8 @@
     const h=chart?Math.round(w*chart.height/chart.width):500;
     canvas.height=h+260;
     const c=canvas.getContext('2d');
-    c.fillStyle=light?'#fff':'#10182c';c.fillRect(0,0,w,h+260);
-    c.fillStyle=light?'#12203d':'#eff5ff';
+    c.fillStyle=light?'#fff':'#111214';c.fillRect(0,0,w,h+260);
+    c.fillStyle=light?'#1b1b1c':'#f5f4f1';
     c.font='bold 43px "DM Sans",sans-serif';c.fillText(title,42,64,w-84);
     c.font='30px "DM Sans",sans-serif';c.fillText(sub,42,119,w-84);
     if(chart)c.drawImage(chart,0,148,w,h);
@@ -76,14 +76,14 @@
       const bars=[...panel.querySelectorAll('.distribution li')];
       bars.forEach((bar,i)=>{
         const y=180+i*76;
-        c.fillStyle=light?'#163769':'#cad7fc';
+        c.fillStyle=light?'#393735':'#dfdcd7';
         c.fillText(bar.querySelector('span').textContent,42,y);
         c.fillText(bar.querySelector('strong').textContent,1440,y);
-        c.fillStyle=light?'#3557cb':'#8cabff';
+        c.fillStyle=light?'#79500f':'#f1cb70';
         c.fillRect(370,y-24,parseFloat(bar.querySelector('i').style.width)*10,26);
       });
     }
-    c.fillStyle=light?'#394d70':'#aab9d4';c.font='24px "DM Sans",sans-serif';
+    c.fillStyle=light?'#55565a':'#b9bbc1';c.font='24px "DM Sans",sans-serif';
     c.fillText(note,42,h+189,w-84);
     c.fillText('TOP500 Explorer  /  Course dataset · Jun 2018 – Nov 2026',42,h+229);
     canvas.toBlob(blob=>{

@@ -72,11 +72,11 @@ export function atlas(canvas, features, choose) {
       canvas.width=Math.round(w*dpi); canvas.height=Math.round(h*dpi);
     }
     const light=document.documentElement.dataset.theme==='light';
-    const ink=light?'#162f58':'#e6eeff',grey=light?'#475f83':'#b0c6ea';
-    const teal=light?'#007661':'#61efd0',blue=light?'#265ada':'#88b5ff',red=light?'#b63637':'#ff9682';
+    const ink=light?'#201f1c':'#f5f4f1',grey=light?'#56575a':'#c3c4c8';
+    const highlight=light?'#374559':'#d6e0ea',gold=light?'#79500f':'#f1cb70',loss=light?'#a53624':'#f0906a';
     ctx.setTransform(dpi,0,0,dpi,0,0);
     const sea=ctx.createRadialGradient(w/2,h/2,10,w/2,h/2,w*.65);
-    sea.addColorStop(0,light?'#e2efff':'#122b55');sea.addColorStop(1,light?'#f7faff':'#070f22');
+    sea.addColorStop(0,light?'#f0ece4':'#1b1c1e');sea.addColorStop(1,light?'#faf9f7':'#040405');
     ctx.fillStyle=sea;ctx.fillRect(0,0,w,h);
     hits=[];
     tools.hidden=view==='race';
@@ -117,13 +117,13 @@ export function atlas(canvas, features, choose) {
         const width=length*progress+(old?.length??0)*(1-progress);
         next.set(r.country,{position:i,length});
         const selectedRow=r.country===selected;
-        const color=selectedRow?teal:r.value<0?red:blue;
+        const color=selectedRow?highlight:r.value<0?loss:gold;
         const words=r.country.split(' ');
         if(small&&r.country.length>11&&words.length>1){
           const split=words.length===3?2:1;
-          text(words.slice(0,split).join(' '),9,y-2,selectedRow?teal:ink,11,'left',barX-14);
-          text(words.slice(split).join(' '),9,y+10,selectedRow?teal:ink,11,'left',barX-14);
-        }else text(r.country,9,y+4,selectedRow?teal:ink,small?11:14,'left',barX-14);
+          text(words.slice(0,split).join(' '),9,y-2,selectedRow?highlight:ink,11,'left',barX-14);
+          text(words.slice(split).join(' '),9,y+10,selectedRow?highlight:ink,11,'left',barX-14);
+        }else text(r.country,9,y+4,selectedRow?highlight:ink,small?11:14,'left',barX-14);
         ctx.fillStyle=color;
         ctx.fillRect(origin,y-rowHeight*.25,width,rowHeight*.5);
         text(format(r.value),w-8,y+4,ink,small?11:13,'right',w-right-12);
@@ -137,24 +137,24 @@ export function atlas(canvas, features, choose) {
       const byName=new Map(rows.map(r=>[r.country,r]));
       if(globe){
         const ocean=ctx.createRadialGradient(w/2,h/2,0,w/2,h/2,d*zoom);
-        ocean.addColorStop(0,light?'#daecfc':'#132e56');ocean.addColorStop(.9,light?'#bfdbfa':'#173871');
-        ocean.addColorStop(1,light?'#a9ccfe':'#4c88eb');
-        ctx.save();ctx.shadowColor='#5188ff99';ctx.shadowBlur=34;ctx.fillStyle=ocean;
+        ocean.addColorStop(0,light?'#fdfbf6':'#101113');ocean.addColorStop(.9,light?'#e3e0d9':'#242528');
+        ocean.addColorStop(1,light?'#bba982':'#907345');
+        ctx.save();ctx.shadowColor='#c694423d';ctx.shadowBlur=34;ctx.fillStyle=ocean;
         ctx.beginPath();ctx.arc(w/2,h/2,d*zoom,0,2*Math.PI);ctx.fill();ctx.restore();
       }
-      ctx.strokeStyle=light?'#668db531':'#9abaff26';ctx.lineWidth=.6;
+      ctx.strokeStyle=light?'#5c554d36':'#dad8d026';ctx.lineWidth=.6;
       ctx.beginPath();d3.geoPath(projection,ctx)(d3.geoGraticule().step([30,30])());ctx.stroke();
       for(const {name,path} of shapes){
         const r=byName.get(name);
-        ctx.fillStyle=light?'#c2d5ee':'#213e68';
+        ctx.fillStyle=light?'#d2d0cb':'#333539';
         if(r && r.value!=null){
-          const color=r.value<0?red:blue;
-          ctx.fillStyle=percentage?color:(light?'#94b6ed':'#315993');
+          const color=r.value<0?loss:gold;
+          ctx.fillStyle=percentage?color:(light?'#e6ca91':'#705733');
           if(percentage)ctx.globalAlpha=opacity(r.value);
         }
-        if(selected===name){ctx.globalAlpha=1;ctx.fillStyle=light?'#88dbcb':'#166c72'}
+        if(selected===name){ctx.globalAlpha=1;ctx.fillStyle=light?'#a5b3c4':'#505e6e'}
         ctx.fill(path);ctx.globalAlpha=1;
-        ctx.strokeStyle=selected===name?teal:(light?'#eff6ff':'#608bba');
+        ctx.strokeStyle=selected===name?highlight:(light?'#fff':'#828182');
         ctx.lineWidth=selected===name?1.3:.52;ctx.stroke(path);
       }
       const ordered=rows.filter(r=>anchors[r.country]).sort((a,b)=>Math.abs(b.value)-Math.abs(a.value));
@@ -165,18 +165,18 @@ export function atlas(canvas, features, choose) {
         if(globe&&d3.geoDistance(point,centered)>Math.PI/2)continue;
         const [x,y]=projection(point),on=r===active;
         const radius=r.value==null||r.value===0?2:percentage?(on?5:3):Math.max(2.5,label(r.value,domain)*Math.min(w*.043,24));
-        const color=r.value==null?grey:r.value<0?red:on?teal:blue;
+        const color=r.value==null?grey:r.value<0?loss:on?highlight:gold;
         ctx.beginPath();ctx.arc(x,y,radius,0,2*Math.PI);
         ctx.fillStyle=color;ctx.globalAlpha=on?1:.75;
         if(r.value)ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle=color;ctx.lineWidth=1.1;ctx.stroke();
         if(on){
-          ctx.strokeStyle=teal;ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,radius+4,0,Math.PI*2);ctx.stroke();
+          ctx.strokeStyle=highlight;ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,radius+4,0,Math.PI*2);ctx.stroke();
           const name=r.country+' · '+format(r.value);
           ctx.font='600 13px "DM Sans",sans-serif';
           const width=Math.min(w-56,ctx.measureText(name).width+22);
           const left=clamp(x-width/2,6,w-width-48),bottom=y-radius-13;
           const above=clamp(bottom>60?bottom-27:y+radius+13,30,h-(percentage?70:54));
-          ctx.fillStyle=light?'#fff':'#0d1c37';ctx.lineWidth=1;
+          ctx.fillStyle=light?'#fff':'#111214';ctx.lineWidth=1;
           ctx.beginPath();ctx.roundRect(left,above,width,28,7);ctx.fill();ctx.stroke();
           text(name,left+width/2,above+18,ink,13,'center',width-10);
         }
@@ -185,13 +185,13 @@ export function atlas(canvas, features, choose) {
       if(percentage){
         const low=metric==='growth'?-100:0;
         const left=12,right=w-12,span=right-left,y=h-25;
-        ctx.fillStyle=light?'#f5f9ffed':'#101a32ed';
+        ctx.fillStyle=light?'#f9f8f6ed':'#111214ed';
         ctx.fillRect(0,h-38,w,38);
         const buckets=low<0?(w<440?[low,0,25,domain]:[low,-10,0,10,50,100,domain]):[0,domain*.25,domain*.5,domain];
         const step=span/buckets.length;
         buckets.forEach((value,i)=>{
           const start=left+i*step;
-          ctx.fillStyle=value<0?red:blue;
+          ctx.fillStyle=value<0?loss:gold;
           ctx.globalAlpha=opacity(value);
           ctx.fillRect(start,y-6,step-2,6);ctx.globalAlpha=1;
           text(format(value),start+step/2-1,h-8,grey,11,'center',step-4);

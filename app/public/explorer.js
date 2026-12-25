@@ -4,11 +4,11 @@ function palette() {
   const light = document.documentElement.dataset.theme === 'light';
   const styles = getComputedStyle(document.documentElement);
   return {
-    colors: light ? ['#335ed0','#008673','#8750c4','#d38413','#cc4862','#1483b7']
-                  : ['#789aff','#44d7c0','#ba94ff','#ffc365','#ff8e9b','#7bdbff'],
+    colors: light ? ['#946312','#526678','#a74f2b','#247768','#873b5d','#645793']
+                  : ['#f1cb70','#c1d1e2','#e68e60','#72b9a8','#d988a6','#aa96da'],
     ticks: styles.getPropertyValue('--muted').trim(),
     grid: styles.getPropertyValue('--border').trim(),
-    legend: light ? '#334b70' : '#c8d5f0'
+    legend: light ? '#414144' : '#d4d6da'
   };
 }
 
@@ -46,6 +46,8 @@ function renderCharts() {
       maxBarThickness: 42,
       pointRadius: 3.5,
       pointHoverRadius: 5,
+      // Leave room for the entire marker when a system reaches rank 1.
+      clip: line ? 7 : 0,
       spanGaps: false,
     }));
     new Chart(canvas, {
