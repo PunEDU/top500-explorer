@@ -1,3 +1,4 @@
+import { countryList } from './country-list.js';
 import { timeline } from './timeline.js';
 import { atlas, anchors, loadAtlas } from './atlas.js';
 
@@ -21,7 +22,7 @@ const exact=new Intl.NumberFormat('en-US',{maximumFractionDigits:4});
 const percent=new Intl.NumberFormat('en-US',{maximumFractionDigits:2,signDisplay:'exceptZero'});
 const $view=[...document.querySelectorAll('#views button')];
 const filters=['metric','basis','unit'];
-let state,frames,renderer,clock;
+let state,frames,renderer,clock,refreshList;
 const buttons=new Map();
 function readState(){
   const params=new URLSearchParams(location.search);
@@ -82,7 +83,6 @@ function render(animate=false){
   $('#basis').parentElement.hidden=!trend;
   $('#unit').parentElement.hidden=!speed;
   $('#metric-help').textContent=hints[metric]+(speed?' Published examples suggest a 1,000× scale. Estimated TFlop/s = source ÷ 1,000.':'');
-  $('#scope').textContent=frame.label+' · '+units;
   $('#map-help').textContent=view==='race'?'Select a bar to inspect its country.':
     'Select a country or drag to '+(view==='map'?'pan':'rotate')+'. Markers indicate countries, not sites.';
   const list=$('#rank-rows'),active=document.activeElement,top=list.scrollTop;
@@ -97,6 +97,7 @@ function render(animate=false){
     list.append(btn);
   });
   if(active?.closest('#rank-rows'))active.focus({preventScroll:true});
+  refreshList(frame.label+' · '+units,country);
   list.scrollTop=top;
   const summary=$('#selection'), drill=$('#drill');
   summary.replaceChildren();
@@ -114,7 +115,7 @@ function render(animate=false){
       selected.count?'New listing after a zero baseline.':'Previous value was zero.');
     if(selected.anomalies)line('small','Source warning: Rmax exceeds Rpeak for '+selected.anomalies+' system(s).',true);
     drill.hidden=!selected.count;
-    drill.textContent='View '+selected.count+(selected.count===1?' system':' systems')+' →';
+    drill.textContent='View '+selected.count+(selected.count===1?' system':' systems')+' in '+country+' →';
     drill.href='/search?'+new URLSearchParams({edition:frame.id,country,min:1,max:500,unit});
   }else{
     line('b','Explore 500 systems');
@@ -149,19 +150,11 @@ async function init(){
     b.innerHTML='<small></small><span></span><b></b>';
     b.querySelector('span').textContent=country;
     b.querySelector('span').append(document.createElement('i'));
+    b.dataset.country=country;
     b.onclick=()=>selectCountry(country);
     buttons.set(country,b);
   }
-  $('#find-country').oninput=e=>{
-    let visible=0;
-    for(const [name,b] of buttons){
-      b.hidden=!name.toLowerCase().includes(e.target.value.trim().toLowerCase());
-      if(!b.hidden)visible++;
-    }
-    $('#rank-rows').scrollTop=0;
-    $('#scope').textContent=frames[state.index].label+' · '+visible+' of '+buttons.size+' countries';
-    if(!e.target.value)render();
-  };
+  refreshList=countryList(buttons,selectCountry);
   $view.forEach(btn=>btn.onclick=()=>update({view:btn.dataset.view}));
   for(const field of filters)$('#'+field).onchange=e=>{
     update({[field]:e.target.value});

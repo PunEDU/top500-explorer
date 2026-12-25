@@ -44,8 +44,13 @@
       <div class="rankings">
         <div class="rank-list">
           <div class="rank-head"><h3>Country rankings</h3><small id="scope"></small></div>
-          <input id="find-country" type="search" placeholder="Find a country" aria-label="Find a country">
-          <div id="rank-rows" aria-label="Countries"></div>
+          <div class="country-query">
+            <input id="find-country" type="search" placeholder="Find a country" aria-label="Find a country" aria-controls="rank-rows" aria-describedby="country-help">
+            <button id="clear-country" hidden>Clear</button>
+          </div>
+          <small id="country-help">↑ ↓ to browse · Enter to select</small>
+          <div id="no-countries" role="status" hidden>No countries found. Try another name or clear the search.</div>
+          <div id="rank-rows" role="group" aria-label="Countries" aria-describedby="country-help"></div>
         </div>
         <div class="picked">
           <div id="selection" aria-live="polite"></div>
