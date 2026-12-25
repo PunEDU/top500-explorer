@@ -1,3 +1,4 @@
+import { timeline } from './timeline.js';
 import { atlas, anchors, loadAtlas } from './atlas.js';
 
 const $=s=>document.querySelector(s);
@@ -139,6 +140,7 @@ async function init(){
   status.hidden=!missing.length;
   if(missing.length)status.textContent='Some map boundaries are unavailable. Use Country rankings for all values.';
   $('#dashboard').hidden=false;
+  clock=timeline(frames,update);
   renderer=atlas($('#atlas'),features,selectCountry);
   if(!features.length){$view[1].disabled=true;}
   for(const {country} of frames[0].countries){

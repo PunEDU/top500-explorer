@@ -122,6 +122,7 @@
       link.href = url.pathname + url.search + url.hash;
     }
   }
+  document.addEventListener('unitchange', updateLinks);
   document.addEventListener('DOMContentLoaded', updateLinks);
   document.addEventListener('htmx:afterSwap', updateLinks);
   document.addEventListener('htmx:historyRestore', updateLinks);
