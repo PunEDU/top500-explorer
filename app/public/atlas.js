@@ -64,7 +64,7 @@ export function atlas(canvas, features, choose) {
   }
 
   function paint(progress=1) {
-    const {rows,view,selected,caption,format,domain,percentage,metric,chartTitle}=data;
+    const {rows,view,selected,caption,format,domain,percentage,metric}=data;
     const w=canvas.clientWidth,h=canvas.clientHeight;
     if (!w || !h) return;
     const dpi=Math.min(2,window.devicePixelRatio||1);
@@ -84,6 +84,12 @@ export function atlas(canvas, features, choose) {
       ctx.fillStyle=color;ctx.font='600 '+size+'px "DM Sans",sans-serif';ctx.textAlign=align;
       ctx.fillText(s,x,y,max);
     };
+    // Growth spans -100% to over +2,700%. Give small changes more color contrast.
+    const opacity=value=>{
+      if(metric!=='growth')return .2+.75*label(value,domain);
+      const max=value<0?100:domain;
+      return .16+.81*Math.log1p(Math.abs(value))/Math.log1p(max);
+    };
     if(view==='race'){
       const {top,declines,limit,mode}=data;
       const small=w<520;
@@ -98,7 +104,7 @@ export function atlas(canvas, features, choose) {
         if(t===.5 && barWidth<170)continue;
         const x=barX+t*barWidth;
         const value=limit*(declines?t-1:t);
-        ctx.fillStyle=grey;ctx.globalAlpha=value===0?.7:.22;
+        ctx.fillStyle=grey;ctx.globalAlpha=value===0 ? .7 : .22;
         ctx.fillRect(x,51,1,h-76);ctx.globalAlpha=1;
         text(tick(value),x,44,grey,11,t===0?'left':t===1?'right':'center',barWidth*.58);
       }
@@ -144,7 +150,7 @@ export function atlas(canvas, features, choose) {
         if(r && r.value!=null){
           const color=r.value<0?red:blue;
           ctx.fillStyle=percentage?color:(light?'#94b6ed':'#315993');
-          if(percentage)ctx.globalAlpha=.2+.75*label(r.value,domain);
+          if(percentage)ctx.globalAlpha=opacity(r.value);
         }
         if(selected===name){ctx.globalAlpha=1;ctx.fillStyle=light?'#88dbcb':'#166c72'}
         ctx.fill(path);ctx.globalAlpha=1;
@@ -181,13 +187,14 @@ export function atlas(canvas, features, choose) {
         const left=12,right=w-12,span=right-left,y=h-25;
         ctx.fillStyle=light?'#f5f9ffed':'#101a32ed';
         ctx.fillRect(0,h-38,w,38);
-        const buckets=low<0?[low,0,domain*.5,domain]:[0,domain*.25,domain*.5,domain];
+        const buckets=low<0?(w<440?[low,0,25,domain]:[low,-10,0,10,50,100,domain]):[0,domain*.25,domain*.5,domain];
+        const step=span/buckets.length;
         buckets.forEach((value,i)=>{
-          const start=left+i*span/4;
+          const start=left+i*step;
           ctx.fillStyle=value<0?red:blue;
-          ctx.globalAlpha=.2+.75*label(value,domain);
-          ctx.fillRect(start,y-6,span/4-2,6);ctx.globalAlpha=1;
-          text(format(value),start+span/8-1,h-8,grey,11,'center',span/4-4);
+          ctx.globalAlpha=opacity(value);
+          ctx.fillRect(start,y-6,step-2,6);ctx.globalAlpha=1;
+          text(format(value),start+step/2-1,h-8,grey,11,'center',step-4);
         });
       }else text('Circle area shows '+data.metricTitle.toLowerCase(),12,h-10,grey,11);
     }

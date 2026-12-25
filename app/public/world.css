@@ -89,7 +89,10 @@
 @media (max-height:780px) and (min-width:1100px){
  #explorer{padding-top:14px}
  .world-controls{margin-top:10px}
- #rank-rows{height:153px}
+ #rank-rows{height:125px}
+ #explorer #scope{font-size:12px}
+ .picked{padding-top:8px}
+ #drill{margin-top:8px}
  #visual{min-height:310px}
  .rankings{padding:14px;gap:8px}
 }
@@ -125,3 +128,12 @@
  #map-tools{top:30px}
 }
 @container(max-width:980px){.selectors{flex-wrap:wrap}}
+
+/* Keep transport controls steady when the selection note or filter count wraps. */
+@container(min-width:961px){
+ .world-scene{min-height:clamp(436px,calc(100svh - 314px),565px)}
+ .rank-list{display:flex;flex-direction:column;flex:1;min-height:0}
+ #rank-rows{flex:1 0 96px;height:auto}
+ .rank-list:has(#clear-country:not([hidden])) #rank-rows{flex-basis:54px}
+ #no-countries:not([hidden])+#rank-rows{flex-basis:0}
+}

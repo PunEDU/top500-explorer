@@ -100,7 +100,7 @@ function render(animate=false){
   $('#unit').parentElement.hidden=!speed;
   $('#metric-help').textContent=hints[metric]+(speed?' Published examples suggest a 1,000× scale. Estimated TFlop/s = source ÷ 1,000.':'');
   $('#map-help').textContent=view==='race'?'Select a bar to inspect its country. The scale stays fixed across editions.':
-    'Select a country or drag to '+(view==='map'?'pan':'rotate')+'. Markers indicate countries, not sites.';
+    'Select a country or drag to '+(view==='map'?'pan':'rotate')+'. '+(growth?'Color intensity uses a log scale. Select a marker for its value.':'Markers represent countries.');
   const list=$('#rank-rows'),active=document.activeElement,scrollOffset=list.scrollTop;
   rows.forEach((row,i)=>{
     const btn=buttons.get(row.country);
@@ -113,7 +113,7 @@ function render(animate=false){
     list.append(btn);
   });
   if(active?.closest('#rank-rows'))active.focus({preventScroll:true});
-  refreshList(frame.label+' · '+units,country);
+  refreshList(frame.label+' · '+(speed&&unit==='tf'?'Est. TFlop/s':units),country);
   list.scrollTop=scrollOffset;
   const summary=$('#selection'), drill=$('#drill');
   summary.replaceChildren();
