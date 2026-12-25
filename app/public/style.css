@@ -332,3 +332,10 @@ th { z-index: 1; }
 #world-actions button{padding:0 12px;gap:6px}
 #world-actions [data-share]{background:#3957d7;color:#fff;border-color:#536ff1}
 @media(max-width:650px){.panel-head{flex-wrap:wrap}.file-tools button{font-size:13px;padding-inline:9px}}
+
+.file-tools button[data-share]{gap:7px;background:#3759d2;color:#fff}
+.file-tools button[data-share] img,#explorer .file-tools button[data-share] img{width:17px;filter:brightness(0) invert(1)}
+.share-dialog{background:var(--surface);border:1px solid var(--border);border-radius:15px;color:var(--ink);padding:24px;width:min(490px,92vw);overflow-wrap:anywhere}
+.share-dialog::backdrop{background:#0307159c;backdrop-filter:blur(3px)}
+.share-dialog p{padding-block:10px}
+.share-dialog input{width:100%;background:var(--base);border:1px solid var(--border);padding:10px;border-radius:6px}

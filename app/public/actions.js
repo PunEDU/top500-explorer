@@ -5,6 +5,41 @@
     document.getElementById('world-actions').hidden=false;
   });
   const activeUrl=()=>world?new URL(world.url,location.origin):new URL(location.href);
+  function addShare(){
+    const tools=document.querySelector('.file-tools');
+    if(!tools||tools.querySelector('[data-share]'))return;
+    const button=document.createElement('button');
+    button.className='report-action';
+    button.dataset.share='';
+    button.innerHTML='<img src="/icons/share-2.svg" alt=""> Share';
+    button.title='Copy link to the current results';
+    button.onclick=async()=>{
+      document.dispatchEvent(new Event('freezeview'));
+      const url=activeUrl();
+      const local=['localhost','127.0.0.1','[::1]'].includes(url.hostname);
+      const dialog=document.createElement('dialog');
+      dialog.className='share-dialog';
+      dialog.innerHTML='<h2 id="share-title">Share results</h2><p role="status">Select and copy this link.</p>'+
+        '<input aria-label="Result link" readonly><p class="hint"></p><form method="dialog"><button class="apply">Done</button></form>';
+      dialog.setAttribute('aria-labelledby','share-title');
+      document.body.append(dialog);
+      dialog.querySelector('.hint').textContent=local?'This local link requires the same app running at '+url.origin+'. Send a CSV or PNG to someone without the app.':'The recipient needs access to this site.';
+      const input=dialog.querySelector('input');
+      input.value=url.href;
+      dialog.onclose=()=>dialog.remove();
+      dialog.showModal();
+      input.select();
+      try{
+        await navigator.clipboard.writeText(url.href);
+        dialog.querySelector('[role=status]').textContent='Link copied to clipboard.';
+      }catch{ input.focus();input.select() }
+    };
+    tools.append(button);
+  }
+  addShare();
+  document.addEventListener('htmx:afterSwap',addShare);
+  document.addEventListener('htmx:historyRestore',addShare);
+
   function save(url,name) {
     const link=document.createElement('a');
     link.download=name;link.href=url;link.click();
