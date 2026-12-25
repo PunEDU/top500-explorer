@@ -8,7 +8,7 @@
 #explorer #metric-help{margin:8px 0 13px}
 .world-heading,.world-controls,.selectors,#views,#time-slot>div,.world-foot,.rank-head,#world-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .world-controls{margin-top:20px}
-#explorer :is(select,input[type=search],button),#explorer .world-button{background:var(--panel);border:1px solid var(--line2);font-size:14px;min-height:42px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 13px;color:var(--ink);border-radius:9px;font-weight:600;min-width:0}
+#explorer :where(select,input[type=search],button),#explorer .world-button{background:var(--panel);border:1px solid var(--line2);font-size:14px;min-height:42px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 13px;color:var(--ink);border-radius:9px;font-weight:600;min-width:0}
 #explorer button:hover,#explorer .world-button:hover{border-color:var(--focus);color:var(--focus)}
 #explorer button:disabled{opacity:.5;cursor:default}
 #explorer :is(.world-button,#play){background:linear-gradient(108deg,#335de0,#4a4cd9);color:white;border-color:#587dff}

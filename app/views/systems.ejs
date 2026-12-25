@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en" class="compact">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Compare systems | TOP500 Explorer</title>
+  <%- include('theme') %>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body class="systems">
+  <%- include('sidebar') %>
+  <main>
+    <div class="toolbar"><a href="/">Home</a> / <a href="/search">Advanced search</a> / Compare systems</div>
+    <section class="content">
+      <header><h1>Compare systems</h1><p>Compare machines from one edition. Select a system ID to open its full ranking history.</p></header>
+      <% if (report.warning) { %>
+        <p class="notice" role="alert"><%= report.warning %></p>
+        <a class="report-action" href="/search">Choose systems</a>
+      <% } else { %>
+        <div class="jump-links">
+          <a id="return-search" class="report-action" href="/search?edition=<%=report.edition%>&min=1&max=500">← Advanced search</a>
+          <form method="get">
+            <input type="hidden" name="ids" value="<%=report.ids.join(',')%>">
+            <input type="hidden" name="edition" value="<%=report.edition%>">
+            <button class="report-action" name="unit" value="<%=unit==='raw'?'tf':'raw'%>">Switch to <%=unit==='raw'?'estimated TFlop/s':'source values'%></button>
+          </form>
+        </div>
+        <% if (unit==='tf') { %><p class="hint">Estimated TFlop/s divides source values by 1,000.</p><% } %>
+        <article class="panel">
+          <div class="panel-head"><h2><%=report.caption%></h2></div>
+          <div class="table-wrap" tabindex="0">
+            <table aria-label="<%=report.caption%>">
+              <thead><tr><th scope="col">Attribute</th>
+                <% for(const id of report.ids){ %><th scope="col"><a href="/history?system=<%=id%>">#<%=id%> ↗</a></th><% } %>
+              </tr></thead>
+              <tbody>
+              <% for (const [label,...values] of report.records) { %>
+                <tr><th scope="row"><%=label%></th>
+                <% values.forEach((v,i)=>{ %>
+                  <td><a class="mobile-id" href="/history?system=<%=report.ids[i]%>">#<%=report.ids[i]%> ↗</a><%=typeof v==='number'?format(v):v%></td>
+                <% }) %></tr>
+              <% } %>
+              </tbody>
+            </table>
+          </div>
+        </article>
+      <% } %>
+    </section>
+  </main>
+  <script src="/selection.js"></script>
+</body>
+</html>

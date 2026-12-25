@@ -1,3 +1,4 @@
+import { systems } from './queries/systems.js';
 import { world } from './queries/world.js';
 import express from 'express';
 import { rows } from './db.js';
@@ -26,13 +27,25 @@ app.get('/health', async (req, res) => {
   res.status(n === 9000 ? 200 : 503).json({ entries: n });
 });
 
+function display(query) {
+  const unit = query.unit === 'tf' ? 'tf' : 'raw';
+  return {unit, scale:unit==='tf'?1000:1, units:unit==='tf'?'Estimated TFlop/s':'Source values'};
+}
+
+app.get('/systems/compare',async(req,res,next)=>{
+  const context={catalogue, page:catalogue.find(item=>item.slug==='search'), format, ...display(req.query)};
+  try {
+    res.render('systems',{...context,report:await systems(req.query,context)});
+  } catch(error) {
+    if(!(error instanceof InputError))return next(error);
+    res.status(422).render('systems',{...context,report:{warning:error.message}});
+  }
+});
+
 app.get('/:slug', async (req, res, next) => {
   const page = catalogue.find(item => item.slug === req.params.slug);
   if (!page) return next();
-  const unit = req.query.unit === 'tf' ? 'tf' : 'raw';
-  const scale = unit === 'tf' ? 1000 : 1;
-  const units = unit === 'tf' ? 'Estimated TFlop/s' : 'Source values';
-  const context = { page, catalogue, unit, units, scale, format, month };
+  const context = { page, catalogue, format, month, ...display(req.query) };
   let report;
   try {
     report = await page.load(req.query, context);

@@ -1,4 +1,4 @@
-<div id="results">
+<div id="results" data-edition="<%=report.edition||''%>">
 <% if (report.warning) { %>
   <p class="notice" role="alert" tabindex="-1"><%= report.warning %></p>
 <% } else { %>
@@ -41,6 +41,9 @@
           <td data-label="<%= report.columns[i] %>" class="<%= report.numeric.includes(i) ? 'number' : '' %>">
             <% if (value != null && typeof value === 'object') { %>
               <a data-system="<%= value.id %>" href="/history?system=<%= value.id %>"><%= value.name %></a> <small><%= value.detail %></small>
+              <% if (page.slug === 'search') { %>
+                <label class="choice"><input type="checkbox" data-pick="<%=value.id%>" data-label="<%=value.name.split(',')[0].slice(0,58)%>" aria-label="Compare #<%=value.id%>"> Compare</label>
+              <% } %>
             <% } else if (report.links && i === (report.linkColumn ?? 0)) { %>
               <a href="<%=report.links[rowIndex]%>" title="View matching systems"><%= value %></a>
             <% } else if (page.slug === 'compare' && i === 3) { %>

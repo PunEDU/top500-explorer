@@ -10,6 +10,7 @@
   <script defer src="/htmx/htmx.min.js"></script>
   <script defer src="/chart/chart.umd.js"></script>
   <script defer src="/explorer.js"></script>
+  <% if(page.slug==='search'){ %><script defer src="/selection.js"></script><% } %>
 </head>
 <body class="<%= page.slug %>">
   <a class="skip-filters" href="#filters">Skip to filters</a>
@@ -22,6 +23,14 @@
     </div>
     <section class="content">
       <header><h1><%= page.title %></h1><p><%= page.description %></p></header>
+      <% if (page.slug==='search') { %>
+        <div class="tray" hidden>
+          <strong id="selected-count" role="status"></strong>
+          <div id="selected-items"></div>
+          <button type="button" id="clear-selected">Clear</button>
+          <a id="compare-selected">Compare systems →</a>
+        </div>
+      <% } %>
       <div id="report"><%- include('report') %></div>
     </section>
   </main>
