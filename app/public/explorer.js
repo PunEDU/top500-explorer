@@ -163,3 +163,12 @@ async function restoreSelection() {
 }
 window.addEventListener('pageshow', restoreSelection);
 document.addEventListener('htmx:historyRestore', restoreSelection);
+
+document.addEventListener('click', event => {
+  if (!event.target.matches('.clear-filters')) return;
+  const form=event.target.form;
+  for(const key of ['country','manufacturer','segment','continent'])form.elements[key].value='';
+  form.elements.min.value=1;
+  form.elements.max.value=500;
+  form.requestSubmit();
+});

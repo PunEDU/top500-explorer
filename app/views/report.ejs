@@ -22,6 +22,9 @@
     </label>
   <% } %>
   <% if (report.submit) { %><button class="apply" type="submit"><%= report.submit %></button><% } %>
+  <% if (page.slug === 'search') { %>
+    <button class="clear-filters" type="button">Clear filters</button>
+  <% } %>
   <% if (page.units) { %>
     <fieldset class="toggle" aria-label="Performance units">
       <% for (const [key, label] of [['raw', 'Source values'], ['tf', 'Est. TFlop/s']]) { %>

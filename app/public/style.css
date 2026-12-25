@@ -283,3 +283,18 @@ th { z-index: 1; }
   .compare .field, .countries .field { flex-basis: 45%; }
   .countries .field:first-child { flex-basis: 100%; }
 }
+
+.search .field{min-width:0;max-width:100%}
+.search .field select{min-width:0;max-width:205px;width:100%}
+.search .field:nth-child(n+4){flex:1 1 155px;max-width:205px}
+.clear-filters,.report-action,.tray button,.choice,.tray a{
+  display:inline-flex;align-items:center;justify-content:center;min-height:44px;
+  padding:8px 13px;border:1px solid var(--border);border-radius:8px;
+  background:var(--surface);color:var(--blue);font-size:14px;font-weight:600;cursor:pointer;
+}
+:is(.clear-filters,.report-action,.tray button,.choice,.tray a):hover{border-color:var(--blue);text-decoration:none}
+@media(max-width:600px){
+ .search #filters .field{max-width:none;flex:1 1 43%}
+ .search #filters .field:first-child,.search #filters .field:nth-child(5){flex-basis:100%}
+ .search #filters .field select{max-width:100%}
+}
