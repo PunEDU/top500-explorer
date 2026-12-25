@@ -93,15 +93,21 @@ export function atlas(canvas, features, choose) {
       const next=new Map();
       if(!top.length)text('No previous values for this edition',w/2,h/2,grey,14,'center');
       for(const [i,r] of top.entries()){
-        const old=previous.get(r.country)??i;
-        const y=34+height*(old+(i-old)*progress+.5);
-        next.set(r.country,i);
+        const old=previous.get(r.country);
+        const from=old?.position??i;
+        const y=34+height*(from+(i-from)*progress+.5);
+        const length=scale(r.value)-scale(0);
+        const width=length*progress+(old?.length??0)*(1-progress);
+        next.set(r.country,{position:i,length});
         const color=r.value<0?red:r.country===selected?teal:blue;
         text(r.country,12,y+4,r.country===selected?teal:ink,w<500?11:14,'left',barX-19);
         ctx.fillStyle=color;
-        ctx.fillRect(scale(0),y-height*.25,scale(r.value)-scale(0),height*.5);
+        ctx.fillRect(scale(0),y-height*.25,width,height*.5);
         text(format(r.value),w-10,y+4,ink,w<500?11:13,'right',w-barX-barWidth-14);
         hits.push({r,y,half:height/2});
+      }
+      if(min<0){
+        ctx.fillStyle=grey;ctx.fillRect(scale(0),32,1,h-53);
       }
       if(progress===1) previous=next;
       text('Top 10 · '+chartTitle,12,h-10,grey);
