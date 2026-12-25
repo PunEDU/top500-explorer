@@ -1,3 +1,4 @@
+import { searchLink } from '../reports.js';
 import { rows } from '../db.js';
 import { edition, selectedLabel } from '../reports.js';
 
@@ -8,6 +9,7 @@ export async function continents(query) {
     WHERE edition_id = ? GROUP BY continent ORDER BY n DESC, continent`, [list.value]);
   return {
     fields: [list],
+    links: data.map(r => searchLink(list.value,{continent:r.continent})),
     charts: [{ title: 'Systems by continent', subtitle: selectedLabel(list) + ' · 500 systems', type: 'distribution',
       labels: data.map(row => row.continent),
       series: [{ label: 'Systems', data: data.map(row => row.n) }] }],

@@ -4,6 +4,9 @@
 <% } else { %>
 <% if (page.units && unit === 'tf') { %><p class="hint">Estimate based on published samples. Source values divided by 1,000.</p><% } %>
 <% if (report.summary) { %><p class="summary" tabindex="-1"><%= report.summary %></p><% } %>
+<% if (report.countryLinks) { %><div class="jump-links">
+  <% report.countryLinks.forEach((url,i)=>{ %><a class="report-action" href="<%=url%>">View systems · <%=report.columns[i+1]%> →</a><% }) %>
+</div><% } %>
 <% for (const chart of report.charts || []) { %>
   <article class="panel">
     <div class="panel-head"><h2><%= chart.title %></h2><span><%= chart.subtitle %></span></div>
@@ -32,12 +35,14 @@
       <% }) %>
       </tr></thead>
       <tbody>
-      <% for (const row of report.records) { %>
+      <% for (const [rowIndex,row] of report.records.entries()) { %>
         <tr>
         <% row.forEach((value, i) => { %>
           <td data-label="<%= report.columns[i] %>" class="<%= report.numeric.includes(i) ? 'number' : '' %>">
             <% if (value != null && typeof value === 'object') { %>
               <a data-system="<%= value.id %>" href="/history?system=<%= value.id %>"><%= value.name %></a> <small><%= value.detail %></small>
+            <% } else if (report.links && i === (report.linkColumn ?? 0)) { %>
+              <a href="<%=report.links[rowIndex]%>" title="View matching systems"><%= value %></a>
             <% } else if (page.slug === 'compare' && i === 3) { %>
               <span class="movement <%= value.split(' ')[0].toLowerCase() %>"><%= value %></span>
             <% } else { %><%= typeof value === 'number' ? format(value) : value ?? 'N/A' %><% } %>

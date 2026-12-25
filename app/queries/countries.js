@@ -1,3 +1,4 @@
+import { searchLink } from '../reports.js';
 import { rows } from '../db.js';
 import { country, edition, power, InputError, selectedLabel } from '../reports.js';
 
@@ -27,14 +28,15 @@ export async function countries(query, { scale, units }) {
     '. Counts and totals are zero. Averages are unavailable (N/A).' : '';
   return {
     fields: [list, first, second],
+    countryLinks: names.map(country=>searchLink(list.value,{country})),
     caption: 'Country statistics · ' + date + ' · ' + units,
     columns: ['Metric', ...names],
     numeric: [1, 2],
     records: metrics.map(item => [item === count ? item.label : item.label + ' (' + units + ')', ...item.data]),
     charts: [
-      { type: 'bar', title: 'System count', subtitle: date + ' · Systems', labels: names, series: [count] },
-      { type: 'bar', title: 'Total performance', subtitle: date + ' · ' + units, labels: names, series: totals },
-      { type: 'bar', title: 'Average per system', subtitle: date + ' · ' + units, labels: names, series: averages, note },
+      { type: 'bar', links: names.map(country=>searchLink(list.value,{country})), title: 'System count', subtitle: date + ' · Systems', labels: names, series: [count] },
+      { type: 'bar', links: names.map(country=>searchLink(list.value,{country})), title: 'Total performance', subtitle: date + ' · ' + units, labels: names, series: totals },
+      { type: 'bar', links: names.map(country=>searchLink(list.value,{country})), title: 'Average per system', subtitle: date + ' · ' + units, labels: names, series: averages, note },
     ],
   };
 }

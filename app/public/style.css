@@ -298,3 +298,5 @@ th { z-index: 1; }
  .search #filters .field:first-child,.search #filters .field:nth-child(5){flex-basis:100%}
  .search #filters .field select{max-width:100%}
 }
+
+.jump-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}

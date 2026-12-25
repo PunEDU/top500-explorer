@@ -29,6 +29,10 @@ export async function edition(query, name = 'edition', label = 'Edition', offset
   return select(name, label, options, query[name] ?? String(options[offset].value));
 }
 
+export function searchLink(edition, filters = {}) {
+  return '/search?' + new URLSearchParams({ edition, min: 1, max: 500, ...filters });
+}
+
 export const power = (value, scale) => value == null ? null : Number(value) / scale;
 
 export async function country(query, name = 'country', label = 'Country', initial = 'United States') {

@@ -54,6 +54,15 @@ function renderCharts() {
       options: {
         maintainAspectRatio: false,
         animation: false,
+        onHover(event,hits) {
+          canvas.style.cursor=hits.length && (plot.links||plot.series[0].links) ? 'pointer' : '';
+        },
+        onClick(event,hits,chart){
+          const point=chart.getElementsAtEventForMode(event,'nearest',{intersect:true},false)[0];
+          if (!point) return;
+          const url=(plot.links||plot.series[point.datasetIndex].links)?.[point.index];
+          if (url) location.assign(url+(new URLSearchParams(location.search).get('unit')==='tf'?'&unit=tf':''));
+        },
         interaction: { mode: 'index', intersect: false },
         scales: {
           x: {
