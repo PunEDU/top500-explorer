@@ -54,7 +54,7 @@ function update(patch,mode='push'){
 }
 function selectCountry(country){
   update({country});
-  if(state.view==='race' && matchMedia('(max-width: 960px)').matches) {
+  if(!$('#drill').hidden && !$('#find-country').matches(':focus')) {
     $('.picked').scrollIntoView({block:'nearest'});
   }
 }
@@ -109,7 +109,7 @@ function render(animate=false){
     line('b',country+' · '+format(selected.value,true));
     line('small',title+' · '+frame.label+(speed?' · '+units:''));
     if(!selected.count)line('small','No systems listed in '+frame.label+'.');
-    else line('small',format(selected.share_count)+'% of the 500 listed systems');
+    else line('small',short.format(selected.share_count)+'% of the 500 listed systems');
     if(metric==='growth'&&selected.value==null)line('small',!index?'No previous edition.':
       selected.count?'New listing after a zero baseline.':'Previous value was zero.');
     if(selected.anomalies)line('small','Source warning: Rmax exceeds Rpeak for '+selected.anomalies+' system(s).',true);
@@ -129,6 +129,7 @@ function render(animate=false){
 function restore(){
   clock?.stop();
   state=readState();
+  document.dispatchEvent(new Event('unitchange'));
   renderer.reset(state.country);
   render();
 }
@@ -158,7 +159,7 @@ async function init(){
       if(!b.hidden)visible++;
     }
     $('#rank-rows').scrollTop=0;
-    $('#scope').textContent=visible+' of '+buttons.size+' countries';
+    $('#scope').textContent=frames[state.index].label+' · '+visible+' of '+buttons.size+' countries';
     if(!e.target.value)render();
   };
   $view.forEach(btn=>btn.onclick=()=>update({view:btn.dataset.view}));

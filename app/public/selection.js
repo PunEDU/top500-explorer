@@ -11,12 +11,16 @@
     }
     return;
   }
-  const tray=document.querySelector('.tray');
-  if(!tray)return;
-  const form=document.getElementById('filters');
+  if(!document.querySelector('.tray'))return;
   let selection=new Map(saved?.items||[]),edition=saved?.edition;
-  const clear=document.getElementById('clear-selected'),go=document.getElementById('compare-selected');
+  // HTMX can replace the entire main element when restoring a history entry.
+  const compareLink=()=>document.getElementById('compare-selected');
   function render(){
+    const tray=document.querySelector('.tray'), go=compareLink(), form=document.getElementById('filters');
+    if(!tray||!go||!form)return;
+    go.title='Press Enter on a comparison checkbox to compare';
+    go.setAttribute('aria-keyshortcuts','Enter');
+    document.getElementById('clear-selected').onclick=()=>{selection.clear();render()};
     const current=document.getElementById('results')?.dataset.edition;
     if(current&&current!==edition){selection.clear();edition=current}
     tray.hidden=!selection.size;
@@ -25,7 +29,9 @@
     items.replaceChildren();
     for(const [id,name] of selection){
       const button=document.createElement('button');
-      button.textContent='#'+id+' ×';button.title=name;
+      const label=document.createElement('span');
+      label.textContent=name.replace('#'+id+' · ','');
+      button.append(label,'#'+id+' ×');button.title=name;
       button.setAttribute('aria-label','Remove '+name);
       button.onclick=()=>{selection.delete(id);render()};
       items.append(button);
@@ -41,7 +47,19 @@
     const path=location.pathname+(location.search||'?edition='+edition);
     try{sessionStorage.setItem(key,JSON.stringify({edition,items:[...selection],path}))}catch{}
   }
-  clear.onclick=()=>{selection.clear();render()};
+  document.addEventListener('click',event=>{
+    const go=event.target.closest('#compare-selected');
+    if(!go?.href||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+    const wrap=document.querySelector('#results .table-wrap');
+    if(wrap)history.replaceState({...history.state,position:{compare:true,top:wrap.scrollTop,left:wrap.scrollLeft,y:scrollY}},'');
+  });
+  document.addEventListener('keydown',event=>{
+    const go=compareLink();
+    if(event.target.matches('[data-pick]')&&event.key==='Enter'&&go?.href){
+      event.preventDefault();
+      go.click();
+    }
+  });
   document.addEventListener('change',event=>{
     const box=event.target;
     if(!box.matches('[data-pick]'))return;

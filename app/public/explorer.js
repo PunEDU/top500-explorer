@@ -139,11 +139,11 @@ document.fonts.ready.then(renderCharts);
 
 // Ensure keyboard focus clears the sticky column headings and the viewport edges.
 document.addEventListener('focusin', event => {
-  const link = event.target.closest('a[data-system]');
+  const link = event.target.closest('a[data-system],input[data-pick]');
   if (!link || !link.matches(':focus-visible')) return;
   const box = link.getBoundingClientRect();
   const wrap = link.closest('.table-wrap');
-  const top = Math.max(0, wrap.querySelector('th').getBoundingClientRect().bottom);
+  const top = Math.max(0, document.querySelector('.tray:not([hidden])')?.getBoundingClientRect().bottom || 0, wrap.querySelector('th').getBoundingClientRect().bottom);
   const bottom = Math.min(innerHeight, wrap.getBoundingClientRect().bottom);
   if (box.top < top + 6 || box.bottom > bottom - 6) {
     link.scrollIntoView({ block: 'center', inline: 'nearest' });
@@ -162,6 +162,14 @@ async function restoreSelection() {
   const position = history.state?.position;
   if (!position) return;
   await document.fonts.ready;
+  if (position.compare) {
+    const wrap = document.querySelector('#results .table-wrap');
+    if (!wrap) return;
+    wrap.scrollTo(position.left,position.top);
+    window.scrollTo(0,position.y);
+    document.getElementById('compare-selected')?.focus({preventScroll:true});
+    return;
+  }
   const link = document.querySelector('a[data-system="' + CSS.escape(position.id) + '"]');
   if (!link) return;
   const wrap = link.closest('.table-wrap');
