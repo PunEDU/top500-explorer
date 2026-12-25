@@ -18,6 +18,31 @@ addEventListener('resize', updateLocation);
 document.addEventListener('sidebarresize', updateLocation);
 updateLocation();
 
+// Loading the dashboard changes the position of every section below it.
+// Keep direct links aligned unless the visitor has already started scrolling.
+const landing = new AbortController();
+const cancelLanding = () => landing.abort();
+for (const type of ['wheel', 'touchmove', 'keydown']) {
+  window.addEventListener(type, cancelLanding, { passive:true, signal:landing.signal });
+}
+document.addEventListener('worldchange', () => {
+  if (performance.getEntriesByType('navigation')[0]?.type === 'back_forward') {
+    cancelLanding();
+    return;
+  }
+  if (['#explorer', '#reports', '#guide', '#glossary'].includes(location.hash)) {
+    const target = document.getElementById(location.hash.slice(1));
+    document.fonts.ready.then(() => {
+      if (!landing.signal.aborted && '#' + target.id === location.hash) target.scrollIntoView({ behavior:'instant' });
+      updateLocation();
+      cancelLanding();
+    });
+  } else {
+    updateLocation();
+    cancelLanding();
+  }
+}, { once:true, signal:landing.signal });
+
 // Keep everything readable before JS, on anchor jumps and with reduced motion.
 const observer = new IntersectionObserver(entries => {
   for (const { target, isIntersecting } of entries) {

@@ -92,9 +92,12 @@ footer a:last-child { margin-left:auto; }
   .home .primary { padding:0 16px; gap:10px; }
   #guide { gap:30px; }
 }
-@container (max-width:760px) {
+@container (max-width:900px) {
   .outline { display:none; }
   #links { justify-content:space-between; width:100%; gap:8px; }
+}
+@container (max-width:760px) {
+  #links a { font-size:14px; white-space:nowrap; }
   .hero { flex-direction:column; align-items:start; padding:44px 0 0; min-height:auto; }
   .intro p { max-width:33em; font-size:16px; }
   .hero h1 { font-size:min(10.5cqw,64px); margin:18px 0; }

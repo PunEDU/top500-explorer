@@ -35,3 +35,16 @@ test('all pages share the sidebar toggle and accessible menu names', async () =>
     assert.match(html, /src="\/navigation.js"/);
   }
 });
+
+test('Home shows the scroll globe and stats before the interactive explorer and reports', async () => {
+  const html = await (await fetch(base + '/')).text();
+  assert.equal(html.match(/<h1>/g).length, 1);
+  assert.match(html, /<a class="primary" href="#explorer">World Explorer/);
+  assert.match(html, /<canvas id="world"[\s\S]*class="wrap stats"[\s\S]*<section id="explorer"[\s\S]*<canvas id="atlas"[\s\S]*<section id="reports"/);
+  assert.match(html, /src="\/globe.js"/);
+  const script = await (await fetch(base + '/globe.js')).text();
+  assert.ok(script.includes("addEventListener('scroll'"));
+  assert.ok(script.includes('prefers-reduced-motion'));
+  const land = await (await fetch(base + '/land.json')).json();
+  assert.ok(land.length >= 360);
+});

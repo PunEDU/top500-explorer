@@ -19,7 +19,7 @@ Stop with Ctrl+C. Run `docker compose up` again to reuse the database. For devel
 
 ## World Explorer
 
-[Home](http://127.0.0.1:18500/) starts with the latest edition in the course archive. To follow an example, open [China in June 2018](http://127.0.0.1:18500/?view=map&edition=60&metric=count&country=China#explorer), choose **View 206 systems**, select manufacturer **NUDT** and press **Search**. Four machines match. Check two or three boxes, then choose **Compare systems** to see ranks, hardware, locations, cores and speeds together. Select a system ID to open its history.
+[Home](http://127.0.0.1:18500/) opens with a globe that rotates as you scroll. The animated connections are illustrative. The land mask comes from [Natural Earth](https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/). Choose **World Explorer** or scroll past the archive totals to reach the interactive map. It starts with the latest edition in the course archive. To follow an example, open [China in June 2018](http://127.0.0.1:18500/?view=map&edition=60&metric=count&country=China#explorer), choose **View 206 systems**, select manufacturer **NUDT** and press **Search**. Four machines match. Check two or three boxes, then choose **Compare systems** to see ranks, hardware, locations, cores and speeds together. Select a system ID to open its history.
 
 | Feature | How to explore |
 | --- | --- |
@@ -75,7 +75,7 @@ Keyboard users can press Tab on a report to reach **Skip to filters**. After Sea
 
 ## Verification
 
-Run `docker compose exec web npm test` in a second terminal in the project directory while the app is running. The 21 tests cover Home, the eight reports, the map data, comparisons and CSV downloads, including invalid filters, system aliases, missing data, unit labels, movement sorting and continent counts. The [health check](http://127.0.0.1:18500/health) returns an entry count of 9,000.
+Run `docker compose exec web npm test` in a second terminal in the project directory while the app is running. The 22 tests cover Home, the eight reports, the map data, comparisons and CSV downloads, including invalid filters, system aliases, missing data, unit labels, movement sorting and continent counts. The [health check](http://127.0.0.1:18500/health) returns an entry count of 9,000.
 
 The source has 18 editions of 500 systems and 1,516 distinct system IDs. Cross-checks against the TSV covered all 9,000 rank rows, 107 segment groups, the performance and continent reports for every edition, and five countries across 18 editions. Browser checks used Chrome at desktop and mobile viewport widths. In a separate MySQL volume, disconnecting before COMMIT left zero ranking rows. A retry loaded 9,000 and the next run skipped the completed import.
 
