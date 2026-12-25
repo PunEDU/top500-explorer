@@ -1,3 +1,4 @@
+import { world } from './queries/world.js';
 import express from 'express';
 import { rows } from './db.js';
 import { catalogue } from './routes/catalogue.js';
@@ -12,6 +13,8 @@ app.use('/sans', express.static('node_modules/@fontsource/dm-sans/files'));
 app.use('/mono', express.static('node_modules/@fontsource/ibm-plex-mono/files'));
 app.use('/htmx', express.static('node_modules/htmx.org/dist'));
 app.use('/chart', express.static('node_modules/chart.js/dist'));
+
+app.get('/api/world', async (req, res) => res.json(await world()));
 
 app.get('/health', async (req, res) => {
   const [{ n }] = await rows('SELECT COUNT(*) AS n FROM rankings');
@@ -66,4 +69,5 @@ app.use((error, req, res, next) => {
   console.error(error.message);
   res.status(503).send('The database is unavailable. Please refresh the report.');
 });
-app.listen(3000, () => console.log('TOP500 Explorer is listening on port 3000.'));
+const port = Number(process.env.WEB_PORT || 3000);
+app.listen(port, () => console.log('TOP500 Explorer is listening on port ' + port));
