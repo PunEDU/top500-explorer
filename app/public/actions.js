@@ -55,11 +55,12 @@
   function png(button){
     const panel=button.closest('.panel');
     const chart=panel?.querySelector('canvas')||document.getElementById('atlas');
-    const title=world?'World Explorer · '+world.caption:
+    const title=world?world.chartTitle+' · '+world.caption:
       panel.querySelector('h2').textContent+' · '+panel.querySelector('.panel-head span').textContent;
-    const sub=world?(world.country||'All countries')+' · '+(world.view==='race'?'Top 10':'Country totals and rates'):
-      document.getElementById('result-title').textContent;
-    const note=panel?.querySelector('.chart-note')?.textContent||'';
+    const identity=panel?.dataset.identity;
+    const sub=world?world.description:
+      (identity?identity+' · ':'')+document.getElementById('result-title').textContent;
+    const note=world?world.warning:panel?.querySelector('.chart-note')?.textContent||'';
     const light=document.documentElement.dataset.theme==='light';
     const canvas=document.createElement('canvas');
     const w=canvas.width=1600;
@@ -88,7 +89,8 @@
     canvas.toBlob(blob=>{
       if(!blob){alert('Could not save the chart. Please try again.');return}
       const url=URL.createObjectURL(blob);
-      save(url,'top500-'+(world?world.view:location.pathname.slice(1))+'.png');
+      const suffix=world?world.view+'-'+world.frame.id:location.pathname.slice(1)+(identity?'-'+identity.match(/\d+/)[0]:'');
+      save(url,'top500-'+suffix+'.png');
       setTimeout(()=>URL.revokeObjectURL(url),15000);
     });
   }

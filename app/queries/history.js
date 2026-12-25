@@ -27,7 +27,7 @@ export async function history(query) {
     fields: [{ name: 'system', label: 'System name, site or ID', value: input, choices: choices.map(row => ({ ...row, computer: systemName(row) })) }],
     systemId: system, submit: 'Show history',
     summary: '#' + system + ' · ' + systemName({ ...latest, system_id: system }) + ' · ' + latest.site_name,
-    charts: [{ type: 'line', rank: true, title: 'Ranking history', subtitle: '1 is best',
+    charts: [{ type: 'line', rank: true, identity: '#' + system + ' · ' + systemName({ ...latest, system_id: system }).split(',')[0].slice(0,65), title: 'Ranking history', subtitle: '1 is best',
       labels: data.map(row => month(row.published)),
       series: [{ label: 'Rank', data: data.map(row => row.position) }] }],
     caption: appearances + (appearances === 1 ? ' appearance' : ' appearances') + ' in ' + data.length + ' editions',

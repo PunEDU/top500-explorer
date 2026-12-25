@@ -85,32 +85,46 @@ export function atlas(canvas, features, choose) {
       ctx.fillText(s,x,y,max);
     };
     if(view==='race'){
-      const top=rows.filter(r=>r.value!=null).slice(0,10);
-      const height=(h-60)/10,barX=Math.min(w*.36,154);
-      const barWidth=w-barX-Math.min(w*.3,136);
-      const min=Math.min(0,...top.map(r=>r.value)),max=Math.max(0,...top.map(r=>r.value));
-      const scale=x=>barX+barWidth*(x-min)/(max-min||1);
+      const {top,declines,limit,mode}=data;
+      const small=w<520;
+      const rowHeight=(h-78)/10;
+      const barX=small?Math.min(w*.38,138):156;
+      const right=w-Math.min(w*.32,142);
+      const barWidth=right-barX;
+      const origin=declines?right:barX;
       const next=new Map();
-      if(!top.length)text('No previous values for this edition',w/2,h/2,grey,14,'center');
+      const tick=v=>percentage?format(v):new Intl.NumberFormat('en-US',{notation:'compact',maximumFractionDigits:2}).format(v);
+      for(const t of [0,.5,1]){
+        if(t===.5 && barWidth<170)continue;
+        const x=barX+t*barWidth;
+        const value=limit*(declines?t-1:t);
+        ctx.fillStyle=grey;ctx.globalAlpha=value===0?.7:.22;
+        ctx.fillRect(x,51,1,h-76);ctx.globalAlpha=1;
+        text(tick(value),x,44,grey,11,t===0?'left':t===1?'right':'center',barWidth*.58);
+      }
+      if(!top.length)text(declines&&rows.some(r=>r.value!=null)?'No declines this edition':'No previous values for this edition',w/2,h/2,grey,14,'center');
       for(const [i,r] of top.entries()){
         const old=previous.get(r.country);
         const from=old?.position??i;
-        const y=34+height*(from+(i-from)*progress+.5);
-        const length=scale(r.value)-scale(0);
+        const y=52+rowHeight*(from+(i-from)*progress+.5);
+        const length=barWidth*r.value/limit;
         const width=length*progress+(old?.length??0)*(1-progress);
         next.set(r.country,{position:i,length});
-        const color=r.value<0?red:r.country===selected?teal:blue;
-        text(r.country,12,y+4,r.country===selected?teal:ink,w<500?11:14,'left',barX-19);
+        const selectedRow=r.country===selected;
+        const color=selectedRow?teal:r.value<0?red:blue;
+        const words=r.country.split(' ');
+        if(small&&r.country.length>11&&words.length>1){
+          const split=words.length===3?2:1;
+          text(words.slice(0,split).join(' '),9,y-2,selectedRow?teal:ink,11,'left',barX-14);
+          text(words.slice(split).join(' '),9,y+10,selectedRow?teal:ink,11,'left',barX-14);
+        }else text(r.country,9,y+4,selectedRow?teal:ink,small?11:14,'left',barX-14);
         ctx.fillStyle=color;
-        ctx.fillRect(scale(0),y-height*.25,width,height*.5);
-        text(format(r.value),w-10,y+4,ink,w<500?11:13,'right',w-barX-barWidth-14);
-        hits.push({r,y,half:height/2});
-      }
-      if(min<0){
-        ctx.fillStyle=grey;ctx.fillRect(scale(0),32,1,h-53);
+        ctx.fillRect(origin,y-rowHeight*.25,width,rowHeight*.5);
+        text(format(r.value),w-8,y+4,ink,small?11:13,'right',w-right-12);
+        hits.push({r,y,half:rowHeight/2});
       }
       if(progress===1) previous=next;
-      text('Top 10 · '+chartTitle,12,h-10,grey);
+      text(mode+' · Fixed scale',12,h-9,grey,12);
     }else{
       const globe=view==='globe';
       const {projection,d}=project(w,h,globe);
@@ -144,7 +158,7 @@ export function atlas(canvas, features, choose) {
         const point=anchors[r.country];
         if(globe&&d3.geoDistance(point,centered)>Math.PI/2)continue;
         const [x,y]=projection(point),on=r===active;
-        const radius=r.value==null||r.value===0?2:Math.max(2.5,label(r.value,domain)*Math.min(w*.043,24));
+        const radius=r.value==null||r.value===0?2:percentage?(on?5:3):Math.max(2.5,label(r.value,domain)*Math.min(w*.043,24));
         const color=r.value==null?grey:r.value<0?red:on?teal:blue;
         ctx.beginPath();ctx.arc(x,y,radius,0,2*Math.PI);
         ctx.fillStyle=color;ctx.globalAlpha=on?1:.75;
@@ -155,20 +169,34 @@ export function atlas(canvas, features, choose) {
           ctx.font='600 13px "DM Sans",sans-serif';
           const width=Math.min(w-56,ctx.measureText(name).width+22);
           const left=clamp(x-width/2,6,w-width-48),bottom=y-radius-13;
-          const above=bottom>60?bottom-27:y+radius+13;
+          const above=clamp(bottom>60?bottom-27:y+radius+13,30,h-(percentage?70:54));
           ctx.fillStyle=light?'#fff':'#0d1c37';ctx.lineWidth=1;
           ctx.beginPath();ctx.roundRect(left,above,width,28,7);ctx.fill();ctx.stroke();
           text(name,left+width/2,above+18,ink,13,'center',width-10);
         }
         hits.push({r,x,y,radius});
       }
-      text(metric==='growth'?'− Decline    + Growth    ○ Zero or N/A':percentage?'Darker values: see ranking for exact figures':'Circle area shows '+chartTitle.toLowerCase(),12,h-10,grey,11);
+      if(percentage){
+        const low=metric==='growth'?-100:0;
+        const left=12,right=w-12,span=right-left,y=h-25;
+        ctx.fillStyle=light?'#f5f9ffed':'#101a32ed';
+        ctx.fillRect(0,h-38,w,38);
+        const buckets=low<0?[low,0,domain*.5,domain]:[0,domain*.25,domain*.5,domain];
+        buckets.forEach((value,i)=>{
+          const start=left+i*span/4;
+          ctx.fillStyle=value<0?red:blue;
+          ctx.globalAlpha=.2+.75*label(value,domain);
+          ctx.fillRect(start,y-6,span/4-2,6);ctx.globalAlpha=1;
+          text(format(value),start+span/8-1,h-8,grey,11,'center',span/4-4);
+        });
+      }else text('Circle area shows '+data.metricTitle.toLowerCase(),12,h-10,grey,11);
     }
     text(caption,12,21,ink,13,'left',w-(w<480?22:68));
   }
 
   function draw(state,animate=false){
     cancelAnimationFrame(drawing);
+    if(!animate || data?.limit!==state.limit || data?.declines!==state.declines)previous.clear();
     data=state;tip.hidden=true;
     if(animate&&state.view==='race'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
       const start=performance.now();

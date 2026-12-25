@@ -1,3 +1,4 @@
+import { ranking, describeSelection, axisLimit } from './rankings.js';
 import { countryList } from './country-list.js';
 import { timeline } from './timeline.js';
 import { atlas, anchors, loadAtlas } from './atlas.js';
@@ -21,7 +22,7 @@ const short=new Intl.NumberFormat('en-US',{maximumFractionDigits:2});
 const exact=new Intl.NumberFormat('en-US',{maximumFractionDigits:4});
 const percent=new Intl.NumberFormat('en-US',{maximumFractionDigits:2,signDisplay:'exceptZero'});
 const $view=[...document.querySelectorAll('#views button')];
-const filters=['metric','basis','unit'];
+const filters=['metric','basis','unit','ranking'];
 let state,frames,renderer,clock,refreshList;
 const buttons=new Map();
 function readState(){
@@ -31,6 +32,7 @@ function readState(){
   return {
     view:choice('view',['map','globe','race']), index:edition===-1?frames.length-1:edition,
     metric:choice('metric',Object.keys(names)),basis:choice('basis',['count','rmax']),
+    ranking:choice('ranking',['top','declines']),
     unit:choice('unit',['raw','tf']),country:choice('country',['',...frames[0].countries.map(c=>c.country)])
   };
 }
@@ -38,6 +40,7 @@ function readState(){
 function url(){
   const {view,index,metric,basis,unit,country}=state;
   const params=new URLSearchParams({view,edition:frames[index].id,metric,basis,unit});
+  if(state.ranking==='declines')params.set('ranking',state.ranking);
   if(country)params.set('country',country);
   return '/?'+params+'#explorer';
 }
@@ -78,14 +81,27 @@ function render(animate=false){
     .sort((a,b)=>(b.value??-Infinity)-(a.value??-Infinity)||a.country.localeCompare(b.country));
   const domain=Math.max(1,...frames.flatMap(f=>f.countries.map(r=>Math.abs(r[key]??0))))/scale;
   const selected=rows.find(r=>r.country===country);
+  const race=view==='race', growth=metric==='growth';
+  const declines=race && growth && state.ranking==='declines';
+  const top=ranking(rows,declines);
+  const mode=declines?'Biggest declines':'Top 10';
+  const description=describeSelection(rows,top,selected,format,race,declines);
+  const warning=selected?.anomalies?'Source warning: Rmax exceeds Rpeak for '+selected.anomalies+
+    (selected.anomalies===1?' system.':' systems.'):'';
+  const limit=declines?100:axisLimit(domain);
+  const chartTitle=race?mode:view==='globe'?'3D globe':'2D map';
+  const caption=frame.label+' · '+title+(speed?' · '+units:'');
+  $('#ranking').parentElement.hidden=!(race&&growth);
+  $('#atlas').setAttribute('aria-label',chartTitle+' · '+caption+'. '+description+'. Values available in Country rankings.');
+  $('#visual').classList.toggle('race',race);
   $view.forEach(btn=>btn.setAttribute('aria-pressed',btn.dataset.view===view));
   for(const field of filters)$('#'+field).value=state[field];
   $('#basis').parentElement.hidden=!trend;
   $('#unit').parentElement.hidden=!speed;
   $('#metric-help').textContent=hints[metric]+(speed?' Published examples suggest a 1,000× scale. Estimated TFlop/s = source ÷ 1,000.':'');
-  $('#map-help').textContent=view==='race'?'Select a bar to inspect its country.':
+  $('#map-help').textContent=view==='race'?'Select a bar to inspect its country. The scale stays fixed across editions.':
     'Select a country or drag to '+(view==='map'?'pan':'rotate')+'. Markers indicate countries, not sites.';
-  const list=$('#rank-rows'),active=document.activeElement,top=list.scrollTop;
+  const list=$('#rank-rows'),active=document.activeElement,scrollOffset=list.scrollTop;
   rows.forEach((row,i)=>{
     const btn=buttons.get(row.country);
     btn.setAttribute('aria-pressed',country===row.country);
@@ -98,7 +114,7 @@ function render(animate=false){
   });
   if(active?.closest('#rank-rows'))active.focus({preventScroll:true});
   refreshList(frame.label+' · '+units,country);
-  list.scrollTop=top;
+  list.scrollTop=scrollOffset;
   const summary=$('#selection'), drill=$('#drill');
   summary.replaceChildren();
   const line=(tag,text,warning=false)=>{
@@ -113,7 +129,8 @@ function render(animate=false){
     else line('small',short.format(selected.share_count)+'% of the 500 listed systems');
     if(metric==='growth'&&selected.value==null)line('small',!index?'No previous edition.':
       selected.count?'New listing after a zero baseline.':'Previous value was zero.');
-    if(selected.anomalies)line('small','Source warning: Rmax exceeds Rpeak for '+selected.anomalies+' system(s).',true);
+    if(warning)line('small',warning,true);
+    if(race&&selected.value!=null)line('small',description.split(' · ').slice(2).join(' · '));
     drill.hidden=!selected.count;
     drill.textContent='View '+selected.count+(selected.count===1?' system':' systems')+' in '+country+' →';
     drill.href='/search?'+new URLSearchParams({edition:frame.id,country,min:1,max:500,unit});
@@ -122,10 +139,9 @@ function render(animate=false){
     line('small','Select a country to see its details and open the matching systems.');
     drill.hidden=true;
   }
-  const caption=frame.label+' · '+title+(speed?' · '+units:'');
-  renderer.draw({duration:Math.min(500,clock.delay()*.65),view,rows,selected:country,caption,format,domain,percentage,metric,chartTitle:title},animate);
+  renderer.draw({top,mode,declines,limit,duration:Math.min(500,clock.delay()*.65),view,rows,selected:country,caption,format,domain,percentage,metric,chartTitle,metricTitle:title},animate);
   clock?.sync(index);
-  document.dispatchEvent(new CustomEvent('worldchange',{detail:{title,units,rows,frame,url:url(),view,country,caption}}));
+  document.dispatchEvent(new CustomEvent('worldchange',{detail:{title,units,rows,frame,url:url(),view,country,caption,description,warning,chartTitle}}));
 }
 function restore(){
   clock?.stop();

@@ -11,7 +11,7 @@
   <% report.countryLinks.forEach((url,i)=>{ %><a class="report-action" href="<%=url%>">View systems · <%=report.columns[i+1]%> →</a><% }) %>
 </div><% } %>
 <% for (const chart of report.charts || []) { %>
-  <article class="panel">
+  <article class="panel" <% if(chart.identity){ %>data-identity="<%=chart.identity%>"<% } %>>
     <div class="panel-head"><h2><%= chart.title %></h2><span><%= chart.subtitle %></span>
       <button class="report-action" data-png aria-label="Download <%=chart.title%> PNG">Save PNG</button></div>
     <% if (chart.type === 'distribution') { %>
