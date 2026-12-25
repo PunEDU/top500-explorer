@@ -4,12 +4,17 @@ import { month } from '../reports.js';
 // Keep a complete time series for each source country, including absent editions.
 export async function world() {
   const data = await rows(`
-    SELECT e.edition_id, e.published, c.country, COUNT(o.system_id) AS systems,
-      COALESCE(SUM(o.total_cores),0) AS cores, COALESCE(SUM(o.rmax),0) AS measured,
-      COALESCE(SUM(o.rpeak),0) AS peak, COUNT(IF(o.rmax > o.rpeak,1,NULL)) AS anomalies
+    WITH totals AS (
+      SELECT edition_id, country, COUNT(*) AS systems, SUM(total_cores) AS cores,
+        SUM(rmax) AS measured, SUM(rpeak) AS peak, SUM(rmax > rpeak) AS anomalies
+      FROM observations GROUP BY edition_id, country
+    )
+    SELECT e.edition_id, e.published, c.country, COALESCE(t.systems,0) AS systems,
+      COALESCE(t.cores,0) AS cores, COALESCE(t.measured,0) AS measured,
+      COALESCE(t.peak,0) AS peak, COALESCE(t.anomalies,0) AS anomalies
     FROM editions e CROSS JOIN countries c
-    LEFT JOIN observations o ON o.edition_id=e.edition_id AND o.country=c.country
-    GROUP BY e.edition_id, e.published, c.country ORDER BY e.published, c.country`);
+    LEFT JOIN totals t ON t.edition_id=e.edition_id AND t.country=c.country
+    ORDER BY e.published, c.country`);
   return aggregate(data);
 }
 
