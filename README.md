@@ -1,93 +1,123 @@
 # TOP500 Explorer
 
-Explore how the world's fastest supercomputers change between the June 2018 and November 2026 lists. This course project uses the [exam dataset](https://yo-1.ct.ntust.edu.tw/Courses/SE/2026Final/data/data.tsv) drawn from [TOP500](https://www.top500.org/lists/top500/).
+Track a supercomputer's rank over time or compare the computing power of different countries and sectors. The [course dataset](https://yo-1.ct.ntust.edu.tw/Courses/SE/2026Final/data/data.tsv) covers 18 [TOP500 lists](https://www.top500.org/lists/top500/) from June 2018 to November 2026. Each list ranks 500 machines. Across all 9,000 entries, 1,516 distinct systems appear in 49 countries and areas.
 
-The web interface uses HTML, CSS and HTMX. Express serves each report from a normalized MySQL database.
+![TOP500 Explorer home page with the gold globe, World Explorer button and archive totals](docs/images/home.png)
 
-## Start in two commands
+[Run locally](#run-locally) · [Reports](#reports) · [World Explorer](#world-explorer) · [Architecture](#architecture) · [ER diagram and normalization](#database-design) · [SQL and ETL](#sql-and-etl) · [Tests](#tests)
 
-Start Docker Desktop or Docker Engine with Compose v2. Open a terminal in an **empty directory**. The final dot in the clone command puts compose.yaml directly in this directory.
+## Run locally
+
+Start Docker Desktop or Docker Engine with Compose v2. Open a terminal in an empty directory and run both commands there. The final dot tells Git to put the project files, including [compose.yaml](compose.yaml), in the current directory.
 
 ```sh
 git clone https://github.com/PunEDU/top500-explorer.git .
 docker compose up
 ```
 
-Open [TOP500 Explorer](http://127.0.0.1:18500) when the web service starts. The first build needs internet access for the Node and MySQL images, npm packages and the course TSV. The importer verifies the file, runs SQL and exits with code 0. Express then serves all reports. The database stays on a private network with its data in a named volume.
+Open [TOP500 Explorer](http://127.0.0.1:18500) once the web service starts. The first build needs internet access to download the Node.js and MySQL images, npm packages and the course TSV. The import container exits with code 0 when it finishes. Compose then starts Express.
 
-Stop with Ctrl+C. Run `docker compose up` again to reuse the database. For development, rebuild changes with `docker compose up --build`. To change the host port, set PORT before starting. The default loader and reader passwords are local demonstration values. To override them, set LOADER_PASSWORD and READER_PASSWORD before the first initialization and keep those values for the same volume.
+To try a report, open the [June 2018 top 10](http://127.0.0.1:18500/search?min=1&max=10&edition=60) and select **Summit (#179397)**. Summit ranked first in four consecutive lists and appeared in 13 of the 18 editions. The other five rows say "Not listed" because the file gives no rank for those editions. It doesn't say why.
+
+Press Ctrl+C to stop the app. Run `docker compose up` again to reuse the database. After editing the code, run `docker compose up --build`.
+
+## Reports
+
+The links below open the local app on its default port. You can also reach all eight reports from the sidebar or the Reports section on [Home](http://127.0.0.1:18500/).
+
+### Required reports
+
+| Report | What to look for | Query |
+| --- | --- | --- |
+| [Rpeak by segment](http://127.0.0.1:18500/segments) | Compare total Rpeak by segment across all editions in the stacked chart. The table starts with the newest edition and sorts segments by total Rpeak, highest first. | [segments.js](app/queries/segments.js) |
+| [Continents](http://127.0.0.1:18500/continents) | Pick an edition. Continents appear in descending order by system count, with each continent's share of the 500 machines. | [continents.js](app/queries/continents.js) |
+| [Rank history](http://127.0.0.1:18500/history?system=179397) | Look up a system by name, ID, hardware or site. The line chart and table cover all 18 editions from oldest to newest. Rank 1 is at the top. | [history.js](app/queries/history.js) |
+| [Country segments](http://127.0.0.1:18500/country) | Choose a country and edition. The table lists segments from most systems to fewest and breaks ties by name. | [countrySegments.js](app/queries/countrySegments.js) |
+| [Advanced search](http://127.0.0.1:18500/search) | Select an edition and set minimum and maximum ranks between 1 and 500. Both endpoints count. Narrow the results by country, continent, manufacturer or segment. | [search.js](app/queries/search.js) |
+
+Ties in the grouped reports follow alphabetical order. In Rank history, `Summit`, `#179397` and `179397` find the same machine. If a search matches several systems, select the ID you want.
+
+### Additional reports
+
+| Report | What you can compare |
+| --- | --- |
+| [Rank comparison](http://127.0.0.1:18500/compare) | Pick two editions. Filter by movement or sort by later rank, places gained or places lost. A system that appears in only one of the two lists has no numeric rank change. |
+| [Performance](http://127.0.0.1:18500/performance) | Compare measured performance (Rmax) with theoretical peak performance (Rpeak). Switch between all 18 editions and nine year-end snapshots. Each snapshot uses the last list of that year. |
+| [Country comparison](http://127.0.0.1:18500/countries) | Compare two countries in one edition by system count, total and average Rmax, and total and average Rpeak. A country with no systems has no average. |
 
 ## World Explorer
 
-[Home](http://127.0.0.1:18500/) opens with a globe that rotates as you scroll. The animated connections are illustrative. The land mask comes from [Natural Earth](https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/). Choose **World Explorer** or scroll past the archive totals to reach the interactive map. It starts with the latest edition in the course archive. To follow an example, open [China in June 2018](http://127.0.0.1:18500/?view=map&edition=60&metric=count&country=China#explorer), choose **View 206 systems**, select manufacturer **NUDT** and press **Search**. Four machines match. Check two or three boxes, then choose **Compare systems** to see ranks, hardware, locations, cores and speeds together. Select a system ID to open its history.
+The gold globe on Home rotates as you scroll. Its connections are illustrative. Select **World Explorer** or scroll past the totals to reach the interactive map. It opens on the latest edition in the archive.
 
-| Feature | How to explore |
-| --- | --- |
-| World map and globe | Switch between **2D Map** and **3D Globe**. Drag to pan or rotate, zoom with + and −, or use the reset control. Use **Find a country** to locate small or overlapping areas. US, USA, UK and UAE work as shortcuts. Press Enter to select a match or use the arrow keys to browse, then Tab to reach the country action. |
-| Metric selector | The map, ranking and country detail use the same edition and metric. Select a basis for share or growth. |
-| Timeline | Step, scrub or play through 18 editions. The speed selector beside Play offers 1×, 1.5×, 2×, 3× and 4×. The browser remembers your choice. The default is 2× (750 ms per edition). Change it during playback without restarting. Playback stops at the last edition. Play again to restart. Choosing a country or a date pauses playback. |
-| Animated rankings | **Rankings** shows the top ten available values. The axis stays fixed across editions for the chosen metric and basis. Under **Growth rate**, switch **Show** to **Biggest declines** to inspect up to ten negative changes from the steepest fall. Ties use alphabetical order. The country list includes all 49 areas, including missing values. Motion respects the browser preference. |
-| Advanced search | Combine country, manufacturer, segment and continent with an inclusive rank range. **Clear filters** restores the full 1–500 range for that edition. |
-| Drill-down | Select a country, bar or report link to open matching systems. An empty country has no system link. |
-| Compare systems | Select two or three different IDs from the same edition. The current tab keeps selections across filters. Changing editions asks before clearing them. Use Space to select and Enter on a comparison checkbox to compare. |
-| Export | CSV includes the full applied result, with numeric values and IDs where relevant. The map CSV covers all 49 areas. Country lookup only narrows the on-screen list. PNG captures the selected map or chart with context for the selected country or machine. The rank on a country export counts only areas with a defined value. The colors for rates correspond to the numeric key. The growth map uses logarithmic color intensity to distinguish smaller changes. Bar lengths stay linear. Hover or select a country to read the value. |
-| Share | **Share filtered results** copies the query. Open **Compare systems** and choose **Share comparison** to include the IDs. On Home, **Share** pauses the timeline and copies the current result URL. Select the link manually if clipboard access is unavailable. Local links require the app on the recipient's machine at the same host and port. |
+### Compare machines from one manufacturer
 
-### How to read the metrics
+1. Open [China in June 2018](http://127.0.0.1:18500/?view=map&edition=60&metric=count&country=China#explorer) and choose **View 206 systems in China**.
+2. Set Manufacturer to **NUDT** and select **Search**. Four machines match.
+3. Select two or three machines and choose **Compare systems**. You can compare ranks, hardware, locations, core counts and speeds side by side. Select a system ID to open its rank history.
 
-Each country value covers a single edition. The browser loads all 882 country and edition combinations from `/api/world` once per Home visit. A country selection leaves global totals unchanged.
+<details>
+<summary>Map controls, playback and rankings</summary>
+
+Switch between 2D Map, 3D Globe and Rankings without losing the edition or metric. Drag to pan or rotate. Use + and − to zoom, or reset the view. If markers overlap, type a name in **Find a country**. The search accepts US, USA, UK and UAE. Browse matches with the arrow keys, press Enter to select one and Tab to reach its system link.
+
+Step through the timeline, drag the slider or press Play. The default speed is 2× (750 ms per edition). You can switch to 1×, 1.5×, 2×, 3× or 4× during playback. The browser remembers your choice. Selecting a country or date pauses playback. At the last edition, press Play to start over.
+
+Rankings shows the ten highest available values. The axis stays fixed across editions for the chosen metric and basis. For Growth rate, select **Biggest declines** to see up to ten negative changes, beginning with the steepest fall. Ties follow alphabetical order. The country list includes all 49 areas, even when a value is missing.
+
+The map uses [World Atlas 50m](https://github.com/topojson/world-atlas) boundaries based on [Natural Earth data](https://www.naturalearthdata.com/about/terms-of-use/). D3 and TopoJSON draw the map locally. Labels follow the course dataset. Each marker represents a country or area, so its position doesn't identify an individual facility. The opening globe uses a separate [Natural Earth land mask](https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/).
+
+</details>
+
+<details>
+<summary>Filters, comparisons and keyboard navigation</summary>
+
+Select a country, chart bar or report link to open matching systems. A country with no systems has no link. **Clear filters** restores ranks 1 through 500 for the current edition. Back returns to the selected row.
+
+The current tab keeps your comparison selections when you change filters. All selected IDs must belong to the same edition. The app asks before clearing them when you switch editions. On a comparison checkbox, press Space to select a machine or Enter to compare.
+
+The sidebar starts with icons. Hover or press Tab to see the labels. The top button expands the menu and the bottom button changes the theme. The desktop menu remembers its position in the current tab. The browser saves your theme across visits. The menu and animations respect the reduced motion setting.
+
+Press Tab on a report to reach **Skip to filters**. After a search, focus moves to the results heading. Press Tab again to reach the first machine. On narrow screens, each rank stays with its system, country and speeds.
+
+</details>
+
+<details>
+<summary>Download results or share a filtered view</summary>
+
+CSV includes the full filtered result with numeric values and system IDs where relevant. The map CSV always includes all 49 areas. Typing a country name only narrows the list on screen. Country ranks in the export count areas with a defined value.
+
+PNG saves the current map or chart with details of the selected country or machine. Use the numeric legend to read rates. The growth map uses logarithmic color intensity so small changes remain visible. Bar lengths use a linear scale. Hover over a country or select it to read its value.
+
+**Share filtered results** copies the current query. To include system IDs, open Compare systems and choose **Share comparison**. On Home, Share pauses playback and copies the current URL. If clipboard access is unavailable, copy the link manually. A local link works for someone else only if they run the app at the same host and port.
+
+</details>
+
+### How to read the numbers
+
+Each value covers one country in one edition. The browser requests all 882 country and edition combinations from `/api/world` once per Home visit. Selecting a country leaves the world totals unchanged.
 
 | Metric | Calculation |
 | --- | --- |
-| System count | Number of listed systems in the country |
-| Total cores | Sum of the systems' core counts |
+| System count | Number of listed systems |
+| Total cores | Sum of their core counts |
 | Total Rmax | Sum of measured performance |
 | Total Rpeak | Sum of theoretical peak performance |
 | Average performance | Total Rmax divided by system count |
-| Global share | 100 × country value / world value, using system count or total Rmax |
-| Growth rate | 100 × (current − previous) / previous, using system count or total Rmax |
-| Performance efficiency | 100 × total Rmax / total Rpeak. This measures performance relative to peak. Power use is outside this metric. |
+| Global share | 100 × country value / world value |
+| Growth rate | 100 × (current value − previous value) / previous value |
+| Performance efficiency | 100 × total Rmax / total Rpeak. Power consumption is outside this calculation. |
 
-Absent countries have zero totals. Missing averages, zero denominators and first-edition growth show N/A. A fall from a positive value to zero gives −100% growth. Source anomalies are preserved and flagged in the country detail. Values above 100% are possible in this file. See **Source scale** below for the optional conversion.
+For global share and growth, choose system count or total Rmax. A country with no listed systems has zero totals. The app shows N/A for missing averages, division by zero and growth in the first edition. A fall from a positive value to zero gives −100% growth.
 
-Boundaries come from [World Atlas 50m](https://github.com/topojson/world-atlas) using [Natural Earth data](https://www.naturalearthdata.com/about/terms-of-use/). D3 and TopoJSON render them locally. The country labels follow the course dataset. Circle centers represent countries or areas and give no facility coordinates. Use the list for exact values and keyboard access.
+### Performance units
 
-## Explore the reports
+The TSV labels Rmax and Rpeak as TFlop/s, but the scale differs from the [published June 2018 table](https://www.top500.org/lists/top500/2018/06/). For example, Summit's Rpeak is 187,659,268 in the file and 187,659.27 in the published list.
 
-The sidebar starts with icons only. Hover or use Tab to see each label. The top button expands the menu and the bottom button switches between light and dark modes. The desktop menu remembers its position in the current tab. The browser saves your color preference across visits. The sidebar slides unless reduced motion is enabled.
+Reports show the original values by default. **Est. TFlop/s** divides performance figures by 1,000 after aggregation. This conversion is an estimate based on sample comparisons. It leaves ranks and counts unchanged. Report links keep the selected scale in the URL.
 
-The eight reports are also available below the map. The walkthrough follows Summit and the glossary explains [TOP500 performance terms](https://www.top500.org/project/top500_description/).
+System 179801 has a higher Rmax than Rpeak in November 2019 and June 2020. The database keeps both observations. Country details flag these cases because efficiency can exceed 100%. The Home glossary explains the [TOP500 performance terms](https://www.top500.org/project/top500_description/).
 
-| Report | How to use it |
-| --- | --- |
-| Rpeak by segment | Compare stacked totals across dates, then read the table from the newest edition to the oldest. Within each edition, totals descend with alphabetical ties. |
-| Continents | Select an edition to see system counts and each continent's share of 500. |
-| Rank history | Enter Summit, #179397 or 179397, or search the hardware and site names. If more than one system matches, choose an ID. The caption counts appearances. Gaps and “Not listed” indicate an absence without explaining why. |
-| Country segments | Select a country and edition to see its sectors ordered by count, then name. |
-| Advanced search | Choose an edition and both endpoints between 1 and 500, then press Search. Open a system to see its history. Back returns to the selected row. |
-| Rank comparison | Select two different editions. Filter by movement and sort by latest rank, places gained or places lost. Entries and exits refer to the selected pair and have no numeric change. |
-| Performance | Switch between 18 list totals and nine year-end snapshots. The annual view takes the last edition of each year. |
-| Country comparison | Choose two countries in one edition. Compare counts, total and mean Rpeak, and total and mean Rmax. A country with no systems has no average. |
-
-The first visit shows source values. Select **Est. TFlop/s** to divide performance figures by 1,000. The report links carry the selection in the URL so shared links retain their scale. Counts and ranks stay unchanged.
-
-Keyboard users can press Tab on a report to reach **Skip to filters**. After Search, the results heading receives focus and the next Tab reaches the first machine. On narrow screens each rank is grouped with its system, country and speed values.
-
-## Verification
-
-Run `docker compose exec web npm test` in a second terminal in the project directory while the app is running. The 27 tests cover Home, the eight reports, the map data, comparisons and CSV downloads, including invalid filters, system aliases, missing data, unit labels, movement sorting and continent counts. The [health check](http://127.0.0.1:18500/health) returns an entry count of 9,000.
-
-The source has 18 editions of 500 systems and 1,516 distinct system IDs. Cross-checks against the TSV covered all 9,000 rank rows, 107 segment groups, the performance and continent reports for every edition, and five countries across 18 editions. Browser checks used Chrome at desktop and mobile viewport widths. In a separate MySQL volume, disconnecting before COMMIT left zero ranking rows. A retry loaded 9,000 and the next run skipped the completed import.
-
-For a repeatable independent check, download the original course TSV and run `node app/verify-source.js path/to/data.tsv` with Node 24 on the host. Set `BASE_URL` if the server uses a different port. This checks the file hash, every country metric and both trend bases, plus 9,000 exported ranks, system IDs and performance pairs.
-
-## Project layout
-
-- [app/](app/) contains the Express application mounted in the image at `/app`. The route catalogue connects the eight reports to parameterized [queries](app/queries/). EJS renders the page or an HTML fragment, and HTMX replaces the report. Chart.js, fonts and icons are served locally.
-- [db/](db/) contains the import image, SQL and startup scripts. The reporting view joins only normalized tables.
-- [compose.yaml](compose.yaml) starts MySQL, waits for the importer to complete successfully and then starts the web service.
-
-### Three-tier architecture
+## Architecture
 
 ```mermaid
 flowchart LR
@@ -98,11 +128,30 @@ flowchart LR
     E -->|Load and validate| C
 ```
 
-Compose binds the app to the loopback interface. Only the importer joins the database network alongside MySQL. The web service reads MySQL through a shared Unix socket. For a future deployment, configure a private network, a dedicated read-only account, secrets and a verified import. Express supports `WEB_PORT` (default 3000) and optional `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` and `READER_PASSWORD`. Setting DB_HOST selects TCP. The local Compose file uses PORT for the host mapping. This project supplies no public hosting or domain.
+| Tier | Responsibility |
+| --- | --- |
+| Browser | HTML and CSS display the reports. HTMX updates the results when you change filters. Express serves Chart.js, D3, fonts and icons locally. |
+| Application | The [Express app](app/) runs in `/app` inside the web container. The [route catalogue](app/routes/catalogue.js) connects each report to its [parameterized queries](app/queries/). EJS renders a full page or an HTML fragment. |
+| Database | MySQL 8.4 stores the normalized tables. The `observations` view joins them into one row per appearance for the reports. The web account has read-only access. |
 
-## Physical data model
+[Docker Compose](compose.yaml) starts MySQL first. Once the database is healthy, the [import service](db/) checks the dataset and loads it if needed. Express starts only after the importer succeeds.
 
-A ranking is one system in one edition. A site can change its name or segment between editions. Each edition has its own snapshot of the sites it lists.
+<details>
+<summary>Ports, database access and deployment settings</summary>
+
+Compose binds the web app to the loopback interface. Set `PORT` before startup to change the host port. MySQL and the importer share a private network. Express connects through a shared Unix socket. A named volume keeps the database between runs.
+
+The default passwords are for local demonstrations. To change them, set `LOADER_PASSWORD` and `READER_PASSWORD` before the first database initialization. Keep the same values while using that volume.
+
+Express accepts `WEB_PORT` (default 3000), `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` and `READER_PASSWORD`. Setting `DB_HOST` selects TCP. The project runs locally and includes no public hosting or domain. For a hosted deployment, use a private database network, a dedicated read-only account, managed secrets and a verified import.
+
+</details>
+
+## Database design
+
+Each row in `rankings` records one system's appearance in one edition. Summit, for example, has one row in `systems` and 13 rows in `rankings`. A site can change its name or segment between editions, so `site_editions` keeps the details that applied when each list came out.
+
+### Physical ER diagram
 
 ```mermaid
 erDiagram
@@ -153,21 +202,30 @@ erDiagram
     }
 ```
 
-- **1NF.** Each field has one value. Each appearance has its own row. The pair (edition_id, system_id) identifies that row, and (edition_id, position) is a second candidate key.
-- **2NF.** The release date depends only on the edition. Site names and classifications depend on the site and edition together. A system ID identifies a machine across time, while even the reported manufacturer and first year can change. Keep those observations with the ranking.
-- **3NF.** A site's country determines its region and continent in this file. Those labels belong in countries. A segment code determines its name in segments. Rankings reference a site in the same edition through a composite foreign key. No description is used as a machine identifier.
+The two junction tables resolve both many-to-many relationships. `rankings` links systems to editions, and `site_editions` links sites to editions. A composite foreign key on `(edition_id, site_id)` ties each ranking to its site in the same edition.
 
-The two junction tables resolve the many-to-many relationships between editions and sites, and between editions and systems. The published month represents the release period. YearAppear is a separate source value and can predate the first list here.
+### Normalization
 
-## SQL, from input to reports
+| Normal form | How the schema meets it |
+| --- | --- |
+| 1NF | Each field holds one value. Each appearance has its own row. The primary key is `(edition_id, system_id)`. The unique pair `(edition_id, position)` also identifies a row. |
+| 2NF | The publication date depends only on the edition and lives in `editions`. Site names and classifications depend on both the site and the edition. A system's reported manufacturer and first year can vary between lists, so each ranking keeps the values for that appearance. |
+| 3NF | In this file, a site ID determines the country, and the country determines its region and continent. The schema stores geography in `countries` and the country reference in `sites`. Each segment ID maps to a name in `segments`, so changes to a label don't require edits to individual rankings. |
 
-The importer image fetches [data.tsv](https://yo-1.ct.ntust.edu.tw/Courses/SE/2026Final/data/data.tsv) with a pinned SHA-256 checksum at build time. The source remains in the image for repeatable imports. The MySQL service creates the top500 database and the loader account using the image's environment settings. Express accesses the database through a shared Unix socket as a separate read-only user.
+The publication date uses the first day of the release month. The source field `YearAppear` can predate June 2018. The app follows a machine by system ID even when its description changes.
 
-The SQL below mirrors the files in db/. Run order is reader setup (new data directory only), schema, readiness query and, for an incomplete dataset, load. The importer uses the MySQL client with the local file directory limited to /import. All transformations run in SQL. The [TOP500 segment selector](https://top500.org/statistics/sublist/) gives the codes used in 2018 and 2019.
+## SQL and ETL
 
-**Source scale.** The TSV labels both measurements as TFlop/s. Its June 2018 Summit Rpeak is 187,659,268 versus 187,659.27 in the [published table](https://www.top500.org/lists/top500/2018/06/). The default reports use the original numbers. The optional estimated TFlop/s display divides by 1,000 after aggregation. This is an inference from sample comparisons. System 179801 has Rmax above Rpeak in November 2019 and June 2020. Both observations are retained.
+The [import image](db/Dockerfile) downloads [data.tsv](https://yo-1.ct.ntust.edu.tw/Courses/SE/2026Final/data/data.tsv) at build time and checks it against a pinned SHA-256 hash. The file stays in the image for repeatable imports. MySQL creates the `top500` database and the loader account from the Compose settings.
 
-### Account setup
+The [import script](db/import.sh) runs the schema and readiness checks on startup. If the database already contains 18 lists of 500 entries and 1,516 systems, it skips the load. Otherwise, MySQL reads the 17 source fields as text, converts the types and standardizes the country names. The [TOP500 segment codes](https://top500.org/statistics/sublist/) let the importer match the numeric categories from 2018 and 2019 to later text labels.
+
+The load runs in a transaction. Before committing, SQL checks the row counts and compares each edition's Rmax and Rpeak totals with the staged data. A failed check rolls back the changes. The MySQL client restricts local file loading to `/import`.
+
+<details>
+<summary>1. Create the read-only web account</summary>
+
+MySQL runs [reader.sh](db/reader.sh) when it initializes a new data directory. The script supplies the hexadecimal password used below.
 
 ```sql
 -- Decode the password passed as hexadecimal by the entrypoint.
@@ -184,7 +242,12 @@ DEALLOCATE PREPARE create_reader;
 GRANT SELECT ON top500.* TO 'reader'@'%';
 ```
 
-### Tables and reporting view
+</details>
+
+<details>
+<summary>2. Create the seven tables, constraints and reporting view</summary>
+
+[schema.sql](db/schema.sql) defines the physical model shown in the ER diagram.
 
 ```sql
 -- Use the source list ID and store year and month as the first day of that month.
@@ -260,7 +323,12 @@ JOIN sites s USING (site_id)
 JOIN countries c USING (country);
 ```
 
-### Check for a complete dataset
+</details>
+
+<details>
+<summary>3. Check whether the database already contains a complete import</summary>
+
+[ready.sql](db/ready.sql) returns 1 when the importer can reuse the stored data.
 
 ```sql
 -- Reuse a complete transaction only when the saved edition sizes still match.
@@ -269,7 +337,12 @@ SELECT COUNT(*) = 18 AND MIN(n) = 500 AND MAX(n) = 500
 FROM (SELECT edition_id, COUNT(*) AS n FROM observations GROUP BY edition_id) AS sizes;
 ```
 
-### Extract, transform, validate and load
+</details>
+
+<details>
+<summary>4. Extract, transform, load and validate the TSV</summary>
+
+[load.sql](db/load.sql) builds the staging tables, replaces the dataset and verifies the result before committing.
 
 ```sql
 -- Keep the exact text of all 17 source fields in this session until validation.
@@ -356,3 +429,24 @@ JOIN (SELECT edition_id, SUM(rpeak) peak, SUM(rmax) measured
 -- Make the verified dataset visible to the web application.
 COMMIT;
 ```
+
+</details>
+
+## Tests
+
+With the app running, open a second terminal in the project directory and run `docker compose exec web npm test`. The [27 tests](app/tests/) cover Home, all eight reports, map data, comparisons and CSV exports. They include invalid filters, missing values, system aliases, unit labels, movement sorting and continent counts. The [health check](http://127.0.0.1:18500/health) should return `{"entries":9000}`.
+
+To compare the running app with the original file, download the [course TSV](https://yo-1.ct.ntust.edu.tw/Courses/SE/2026Final/data/data.tsv) and run `node app/verify-source.js path/to/data.tsv` with Node.js 24 on the host. Set `BASE_URL` if you changed the port. The [verification script](app/verify-source.js) checks the file hash, country metrics and both trend bases. It also compares all 9,000 exported ranks, system IDs, Rmax and Rpeak values with the file.
+
+<details>
+<summary>Other checks on the course data and the import process</summary>
+
+The report checks covered 107 segment groups, performance and continent totals for every edition, and five countries across all 18 editions. Browser checks used Chrome at desktop and mobile widths.
+
+In a separate MySQL volume, closing the connection before `COMMIT` left zero ranking rows. The next run loaded all 9,000 entries. A further run recognized the complete database and skipped the import.
+
+</details>
+
+## Development history
+
+The [commit history](https://github.com/PunEDU/top500-explorer/commits/main/) records each report separately. The early commits cover [repository setup](https://github.com/PunEDU/top500-explorer/commit/7b22aae), the [database design](https://github.com/PunEDU/top500-explorer/commit/fe5d137), [Docker Compose](https://github.com/PunEDU/top500-explorer/commit/32084e1) and the [SQL import](https://github.com/PunEDU/top500-explorer/commit/4e094f3).
