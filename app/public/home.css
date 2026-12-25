@@ -134,7 +134,7 @@ footer a:last-child { margin-left:auto; }
 }
 @media (prefers-reduced-motion:reduce) {
   html { scroll-behavior:auto; }
-  .home-content *, .home-content *::after { transition:none !important; transform:none !important; }
+  .home-content *, .home-content *::after { transition:none !important; animation:none !important; }
   #progress { display:none; }
 }
 [data-theme="light"] .home {

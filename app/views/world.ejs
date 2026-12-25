@@ -1,0 +1,56 @@
+<section id="explorer" class="wrap" aria-labelledby="explorer-title" tabindex="-1">
+  <div class="world-heading">
+    <div>
+      <div class="eyebrow">Global rankings <b></b> 2018 – 2026</div>
+      <h1 id="explorer-title">World Explorer</h1>
+      <p>Explore the world’s 500 fastest supercomputers. Choose a country to view its systems.</p>
+    </div>
+    <div id="world-actions"></div>
+  </div>
+  <div id="load-status" role="status">Loading country rankings…</div>
+  <div id="dashboard" hidden>
+    <div class="world-controls">
+      <div id="views" role="group" aria-label="View">
+        <% for (const [id, label, icon] of [['map','2D Map','map'],['globe','3D Globe','globe'],['race','Rankings','chart-no-axes-column']]) { %>
+        <button data-view="<%=id%>" aria-pressed="false"><img alt="" src="/icons/<%=icon%>.svg"><%= label %></button>
+        <% } %>
+      </div>
+      <div class="selectors">
+        <label>Metric<select id="metric" aria-describedby="metric-help">
+          <optgroup label="Systems"><option value="count">System count</option><option value="cores">Total cores</option></optgroup>
+          <optgroup label="Performance"><option value="rmax">Total Rmax</option><option value="rpeak">Total Rpeak</option><option value="average">Average performance</option><option value="efficiency">Performance efficiency</option></optgroup>
+          <optgroup label="Trends"><option value="share">Global share</option><option value="growth">Growth rate</option></optgroup>
+        </select></label>
+        <label hidden>Based on<select id="basis"><option value="count">System count</option><option value="rmax">Total Rmax</option></select></label>
+        <label hidden>Units<select id="unit"><option value="raw">Source values</option><option value="tf">Est. TFlop/s</option></select></label>
+      </div>
+    </div>
+    <p id="metric-help"></p>
+    <div class="world-layout">
+      <div class="world-scene">
+        <div id="visual">
+          <canvas id="atlas" aria-label="Interactive country map. All values and controls are available in Country rankings." role="img"></canvas>
+          <div id="map-tools">
+            <button id="zoom-in" aria-label="Zoom in" title="Zoom in">+</button>
+            <button id="zoom-out" aria-label="Zoom out" title="Zoom out">−</button>
+            <button id="recenter" aria-label="Reset map" title="Reset map"><img alt="" src="/icons/locate.svg"></button>
+          </div>
+          <div id="map-tip" hidden></div>
+        </div>
+        <div id="time-slot"></div>
+      </div>
+      <div class="rankings">
+        <div class="rank-list">
+          <div class="rank-head"><h2>Country rankings</h2><small id="scope"></small></div>
+          <input id="find-country" type="search" placeholder="Find a country" aria-label="Find a country">
+          <div id="rank-rows" aria-label="Countries"></div>
+        </div>
+        <div class="picked">
+          <div id="selection" aria-live="polite"></div>
+          <a id="drill" class="world-button" hidden></a>
+        </div>
+      </div>
+    </div>
+    <div class="world-foot"><span id="map-help"></span><span>Source: TOP500 course data · <a href="#glossary">Glossary</a></span></div>
+  </div>
+</section>

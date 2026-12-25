@@ -1,0 +1,92 @@
+#explorer{--panel:#101b30;--line2:#293957;--tint:#1b2e50;--mint:#65ebd1;--focus:#8cb3ff;--ocean:#09132c;width:min(93%,1440px);padding:26px 0 28px;scroll-margin-top:2px}
+[data-theme="light"] #explorer{--panel:#fff;--line2:#d2def0;--tint:#e6efff;--mint:#007565;--focus:#295ac0;--ocean:#edf5ff}
+#explorer [hidden]{display:none!important}
+#explorer h1{font-size:clamp(30px,3.15cqw,46px);margin:6px 0 3px}
+#explorer h2{font-size:19px;letter-spacing:-.025em;margin:0}
+#explorer p{font-size:15px;line-height:1.5}
+#explorer small,#explorer #metric-help,.world-foot,#map-help{font-size:13px;color:var(--soft)}
+#explorer #metric-help{margin:8px 0 13px}
+.world-heading,.world-controls,.selectors,#views,#time-slot>div,.world-foot,.rank-head,#world-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.world-controls{margin-top:20px}
+#explorer :is(select,input[type=search],button),#explorer .world-button{background:var(--panel);border:1px solid var(--line2);font-size:14px;min-height:42px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 13px;color:var(--ink);border-radius:9px;font-weight:600;min-width:0}
+#explorer button:hover,#explorer .world-button:hover{border-color:var(--focus);color:var(--focus)}
+#explorer button:disabled{opacity:.5;cursor:default}
+#explorer :is(.world-button,#play){background:linear-gradient(108deg,#335de0,#4a4cd9);color:white;border-color:#587dff}
+#explorer :is(.world-button,#play):hover{color:white;filter:brightness(1.1)}
+#views{background:var(--panel);border:1px solid var(--line2);border-radius:12px;gap:3px;padding:4px;flex-wrap:nowrap}
+#views button{background:none;border-color:transparent;color:var(--soft);min-height:38px}
+#views button[aria-pressed=true]{color:var(--ink);background:var(--tint);border-color:var(--line2)}
+#explorer button img{width:17px;height:17px}
+[data-theme="light"] #explorer button:not(#play) img{filter:brightness(0) saturate(100%) invert(22%) sepia(50%) saturate(1500%) hue-rotate(193deg)}
+.selectors label{display:flex;align-items:center;gap:8px;min-width:0;color:var(--soft);font-size:13px}
+#explorer select{padding-right:6px;max-width:100%}
+.world-layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(306px,27%,365px);gap:16px}
+.world-scene,.rankings{display:flex;flex-direction:column;min-width:0;background:var(--panel);border:1px solid var(--line2);border-radius:16px;overflow:hidden}
+#visual{position:relative;flex:1;min-height:clamp(352px,30cqw,530px);background:var(--ocean);overflow:hidden}
+#atlas{width:100%;height:100%;position:absolute;inset:0;cursor:grab;touch-action:pan-y}
+#atlas:active{cursor:grabbing}
+#map-tools{position:absolute;right:12px;top:12px;display:grid;gap:5px}
+#map-tools button{width:36px;min-height:36px;padding:0;font-size:20px;box-shadow:0 1px 8px #080f2422}
+#map-tip{position:absolute;z-index:1;background:var(--panel);border-radius:7px;border:1px solid var(--focus);padding:6px 10px;font-size:13px;pointer-events:none;max-width:95%}
+#time-slot>div{padding:13px 16px;border-top:1px solid var(--line2);flex-wrap:nowrap}
+#time-slot button{width:40px;padding:0;flex:none}
+#time-slot .track{flex:1;min-width:0}
+.track input{display:block;width:100%;margin:0;accent-color:#608dff;height:27px;cursor:pointer}
+.track div{font-size:12px;color:var(--soft);display:flex;justify-content:space-between}
+#time-slot #edition{width:112px;padding:0 5px}
+.rankings{padding:18px;gap:12px}
+.rank-head{gap:4px;display:grid}
+#explorer #find-country{width:100%;margin:10px 0 6px;background:var(--night);font-size:14px;font-weight:400;min-height:38px}
+#rank-rows{height:224px;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--line2) transparent;padding:4px}
+#rank-rows button{display:grid;grid-template-columns:21px 1fr auto;gap:7px;text-align:left;width:100%;padding:5px 7px;border-color:transparent;background:none;min-height:44px;line-height:1.3}
+#rank-rows button[aria-pressed=true]{background:var(--tint);border-color:var(--line2)}
+#rank-rows b{color:var(--focus);font-size:13px;font-variant-numeric:tabular-nums;max-width:128px;overflow-wrap:anywhere}
+#rank-rows button[aria-pressed=true] b,.picked small strong{color:var(--mint)}
+#rank-rows i{display:block;margin-top:5px;border-radius:5px;height:4px;background:var(--focus)}
+#rank-rows button[aria-pressed=true] i{background:var(--mint)}
+#rank-rows .loss i{background:#ed8573}
+.picked{padding-top:12px;border-top:1px solid var(--line2);margin-top:auto}
+#selection{overflow-wrap:anywhere}#selection b{display:block;font-size:18px}
+#selection small{display:block;margin-top:4px}
+#drill{width:100%;margin-top:12px}
+.world-foot{margin-top:12px}
+#load-status{padding:24px 0}
+#explorer .warning{color:var(--mint);font-size:13px}
+@container (max-width:960px){
+ .world-layout{grid-template-columns:1fr;gap:12px}
+ .rankings{display:contents}
+ .rank-list,.picked{padding:16px;background:var(--panel);border:1px solid var(--line2);border-radius:14px}
+ .picked{grid-row:2;display:flex;gap:14px;align-items:center;justify-content:space-between}
+ #drill{width:auto;flex:none;margin:0}
+ #visual{min-height:clamp(310px,47cqw,450px)}
+ .selectors{flex:auto;justify-content:flex-start}
+ #explorer select{font-size:16px}
+}
+@container (max-width:620px){
+ #explorer{padding-top:18px}
+ .world-heading{gap:10px}
+ .world-controls{margin-top:14px}
+ #views,.selectors{width:100%}
+ #views button{padding:0 6px;font-size:13px;flex:1 0 auto}
+ #views img{display:none}
+ .selectors label{flex:1 1 100%;justify-content:space-between}
+ .selectors select{flex:auto}
+ .picked{display:block}
+ #drill{width:100%;margin-top:10px}
+ #map-tools{top:38px;right:6px;gap:4px}
+ #map-tools button{width:32px;min-height:32px}
+ #time-slot>div{padding:9px;gap:5px;flex-wrap:wrap}
+ #time-slot .track{flex-basis:100%;order:5}
+ #time-slot button{width:34px}
+ #time-slot #edition{width:100px;font-size:14px}
+ .world-foot{font-size:12px}
+ #rank-rows button{padding-inline:3px}
+ #explorer .eyebrow{font-size:11px;letter-spacing:.08em;gap:7px}
+ #explorer .eyebrow:before{width:20px}
+ .rank-list{padding:12px}
+}
+@container (max-width:360px){
+ #views button{font-size:12px;padding-inline:3px}
+ #rank-rows button{font-size:12px;gap:4px}
+ #rank-rows b{max-width:83px;font-size:12px}
+}

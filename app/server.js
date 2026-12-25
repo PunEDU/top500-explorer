@@ -14,6 +14,11 @@ app.use('/mono', express.static('node_modules/@fontsource/ibm-plex-mono/files'))
 app.use('/htmx', express.static('node_modules/htmx.org/dist'));
 app.use('/chart', express.static('node_modules/chart.js/dist'));
 
+for (const pkg of ['d3-array','d3-geo','topojson-client']) {
+  app.use('/vendor/' + pkg, express.static('node_modules/' + pkg + '/dist'));
+}
+app.get('/countries.json', (req,res) => res.sendFile('node_modules/world-atlas/countries-50m.json', { root: process.cwd() }));
+
 app.get('/api/world', async (req, res) => res.json(await world()));
 
 app.get('/health', async (req, res) => {
