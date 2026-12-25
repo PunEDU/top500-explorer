@@ -11,7 +11,9 @@
     const button=document.createElement('button');
     button.className='report-action';
     button.dataset.share='';
-    button.innerHTML='<img src="/icons/share-2.svg" alt=""> Share';
+    const isSearch=tools.dataset.report==='search',isCompare=tools.dataset.report==='systems';
+    const label=isSearch?'Share filtered results':isCompare?'Share comparison':'Share';
+    button.innerHTML='<img src="/icons/share-2.svg" alt=""> '+label;
     button.title='Copy link to the current results';
     button.onclick=async()=>{
       document.dispatchEvent(new Event('freezeview'));
@@ -22,6 +24,12 @@
       dialog.innerHTML='<h2 id="share-title">Share results</h2><p role="status">Select and copy this link.</p>'+
         '<input aria-label="Result link" readonly><p class="hint"></p><form method="dialog"><button class="apply">Done</button></form>';
       dialog.setAttribute('aria-labelledby','share-title');
+      if(isSearch||isCompare)dialog.querySelector('h2').textContent=label;
+      if(isSearch){
+        const info=document.createElement('p');
+        info.textContent='This link shares the filters only. To share selected systems, open Compare systems and choose Share comparison.';
+        dialog.querySelector('h2').after(info);
+      }
       document.body.append(dialog);
       dialog.querySelector('.hint').textContent=local?'This local link requires the same app running at '+url.origin+'. Send a CSV or PNG to someone without the app.':'The recipient needs access to this site.';
       const input=dialog.querySelector('input');

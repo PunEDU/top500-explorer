@@ -354,3 +354,10 @@ th { z-index: 1; }
 #nav-more:not([hidden]){display:block;flex:none;height:38px;color:inherit;font:600 14px 'DM Sans',sans-serif;background:#608dff24;border:0;border-top:1px solid var(--border);cursor:pointer}
 .compact #nav-more span{display:none}
 #nav-more:hover{background:#608dff44}
+
+.history-links{display:none}
+.mobile-id{color:var(--muted);font-weight:600}
+@media(max-width:850px){
+ .history-links{display:flex;gap:6px;flex-wrap:wrap;padding:4px 12px 14px}
+ .history-links a{flex:auto;padding:4px 7px;font-size:13px}
+}

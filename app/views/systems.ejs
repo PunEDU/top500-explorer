@@ -30,6 +30,9 @@
         <div class="file-tools" data-report="systems"><button class="report-action" data-csv>Download CSV</button></div>
         <article class="panel">
           <div class="panel-head"><h2><%=report.caption%></h2></div>
+          <div class="history-links" aria-label="System histories">
+            <% for(const id of report.ids){ %><a class="report-action" href="/history?system=<%=id%>" aria-label="History of system <%=id%>">#<%=id%> ↗</a><% } %>
+          </div>
           <div class="table-wrap" tabindex="0">
             <table aria-label="<%=report.caption%>">
               <thead><tr><th scope="col">Attribute</th>
@@ -39,7 +42,7 @@
               <% for (const [label,...values] of report.records) { %>
                 <tr><th scope="row"><%=label%></th>
                 <% values.forEach((v,i)=>{ %>
-                  <td><a class="mobile-id" href="/history?system=<%=report.ids[i]%>">#<%=report.ids[i]%> ↗</a><%=typeof v==='number'?format(v):v%></td>
+                  <td><span class="mobile-id">#<%=report.ids[i]%></span><%=typeof v==='number'?format(v):v%></td>
                 <% }) %></tr>
               <% } %>
               </tbody>
