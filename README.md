@@ -23,15 +23,15 @@ Stop with Ctrl+C. Run `docker compose up` again to reuse the database. For devel
 
 | Feature | How to explore |
 | --- | --- |
-| World map and globe | Switch between **2D Map** and **3D Globe**. Drag to pan or rotate, zoom with + and −, or use the reset control. Use **Find a country** to locate small or overlapping areas. |
+| World map and globe | Switch between **2D Map** and **3D Globe**. Drag to pan or rotate, zoom with + and −, or use the reset control. Use **Find a country** to locate small or overlapping areas. US, USA, UK and UAE work as shortcuts. Press Enter to select a match or use the arrow keys to browse, then Tab to reach the country action. |
 | Metric selector | The map, ranking and country detail use the same edition and metric. Select a basis for share or growth. |
-| Timeline | Step, scrub or play through 18 editions. Playback stops at the last edition. Play again to restart. Choosing a country or a date pauses playback. |
-| Animated rankings | **Rankings** shows the top ten available values. Ties use alphabetical order. The country list includes all 49 areas, including missing values. Motion respects the browser preference. |
+| Timeline | Step, scrub or play through 18 editions. The speed selector beside Play offers 1×, 1.5×, 2×, 3× and 4×. The browser remembers your choice. The default is 2× (750 ms per edition). Change it during playback without restarting. Playback stops at the last edition. Play again to restart. Choosing a country or a date pauses playback. |
+| Animated rankings | **Rankings** shows the top ten available values. The axis stays fixed across editions for the chosen metric and basis. Under **Growth rate**, switch **Show** to **Biggest declines** to inspect up to ten negative changes from the steepest fall. Ties use alphabetical order. The country list includes all 49 areas, including missing values. Motion respects the browser preference. |
 | Advanced search | Combine country, manufacturer, segment and continent with an inclusive rank range. **Clear filters** restores the full 1–500 range for that edition. |
 | Drill-down | Select a country, bar or report link to open matching systems. An empty country has no system link. |
 | Compare systems | Select two or three different IDs from the same edition. The current tab keeps selections across filters. Changing editions asks before clearing them. Use Space to select and Enter on a comparison checkbox to compare. |
-| Export | CSV includes the full applied result, with numeric values and IDs where relevant. The map CSV covers all 49 areas. Country lookup only narrows the on-screen list. PNG captures the selected map or chart. |
-| Share | **Share** pauses the timeline and copies the current result URL. Select the link manually if clipboard access is unavailable. Local links require the app on the recipient's machine at the same host and port. |
+| Export | CSV includes the full applied result, with numeric values and IDs where relevant. The map CSV covers all 49 areas. Country lookup only narrows the on-screen list. PNG captures the selected map or chart with context for the selected country or machine. The rank on a country export counts only areas with a defined value. The colors for rates correspond to the numeric key. The growth map uses logarithmic color intensity to distinguish smaller changes. Bar lengths stay linear. Hover or select a country to read the value. |
+| Share | **Share filtered results** copies the query. Open **Compare systems** and choose **Share comparison** to include the IDs. On Home, **Share** pauses the timeline and copies the current result URL. Select the link manually if clipboard access is unavailable. Local links require the app on the recipient's machine at the same host and port. |
 
 ### How to read the metrics
 
@@ -75,7 +75,7 @@ Keyboard users can press Tab on a report to reach **Skip to filters**. After Sea
 
 ## Verification
 
-Run `docker compose exec web npm test` in a second terminal in the project directory while the app is running. The 22 tests cover Home, the eight reports, the map data, comparisons and CSV downloads, including invalid filters, system aliases, missing data, unit labels, movement sorting and continent counts. The [health check](http://127.0.0.1:18500/health) returns an entry count of 9,000.
+Run `docker compose exec web npm test` in a second terminal in the project directory while the app is running. The 27 tests cover Home, the eight reports, the map data, comparisons and CSV downloads, including invalid filters, system aliases, missing data, unit labels, movement sorting and continent counts. The [health check](http://127.0.0.1:18500/health) returns an entry count of 9,000.
 
 The source has 18 editions of 500 systems and 1,516 distinct system IDs. Cross-checks against the TSV covered all 9,000 rank rows, 107 segment groups, the performance and continent reports for every edition, and five countries across 18 editions. Browser checks used Chrome at desktop and mobile viewport widths. In a separate MySQL volume, disconnecting before COMMIT left zero ranking rows. A retry loaded 9,000 and the next run skipped the completed import.
 
