@@ -1,3 +1,4 @@
+import { csvData, encode } from './csv.js';
 import { systems } from './queries/systems.js';
 import { world } from './queries/world.js';
 import express from 'express';
@@ -31,6 +32,16 @@ function display(query) {
   const unit = query.unit === 'tf' ? 'tf' : 'raw';
   return {unit, scale:unit==='tf'?1000:1, units:unit==='tf'?'Estimated TFlop/s':'Source values'};
 }
+
+app.get('/exports/:slug.csv',async(req,res,next)=>{
+  try {
+    const rows=await csvData(req.params.slug,req.query,display(req.query));
+    res.attachment('top500-'+req.params.slug+'.csv').type('text/csv').send(encode(rows));
+  }catch(error){
+    if(error instanceof InputError)return res.status(422).type('text').send(error.message);
+    next(error);
+  }
+});
 
 app.get('/systems/compare',async(req,res,next)=>{
   const context={catalogue, page:catalogue.find(item=>item.slug==='search'), format, ...display(req.query)};

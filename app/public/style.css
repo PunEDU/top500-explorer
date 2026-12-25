@@ -323,3 +323,12 @@ th { z-index: 1; }
  .tray a,.tray button{min-height:36px;padding:5px 8px;font-size:12px}
  .search:has(.tray:not([hidden])){scroll-padding-top:150px}
 }
+
+.file-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:16px}
+.file-tools[hidden]{display:none}
+.panel-head span{margin-left:auto}
+.panel-head button{min-height:36px;font-size:13px}
+#world-actions{margin:0}
+#world-actions button{padding:0 12px;gap:6px}
+#world-actions [data-share]{background:#3957d7;color:#fff;border-color:#536ff1}
+@media(max-width:650px){.panel-head{flex-wrap:wrap}.file-tools button{font-size:13px;padding-inline:9px}}

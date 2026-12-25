@@ -25,7 +25,7 @@ export async function history(query) {
   const appearances = data.filter(row => row.position != null).length;
   return {
     fields: [{ name: 'system', label: 'System name, site or ID', value: input, choices: choices.map(row => ({ ...row, computer: systemName(row) })) }],
-    submit: 'Show history',
+    systemId: system, submit: 'Show history',
     summary: '#' + system + ' · ' + systemName({ ...latest, system_id: system }) + ' · ' + latest.site_name,
     charts: [{ type: 'line', rank: true, title: 'Ranking history', subtitle: '1 is best',
       labels: data.map(row => month(row.published)),

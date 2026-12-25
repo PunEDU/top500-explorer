@@ -2,6 +2,9 @@
 <% if (report.warning) { %>
   <p class="notice" role="alert" tabindex="-1"><%= report.warning %></p>
 <% } else { %>
+<div class="file-tools" data-report="<%=page.slug%>">
+  <% if(report.records.length){ %><button class="report-action" data-csv>Download CSV</button><% } %>
+</div>
 <% if (page.units && unit === 'tf') { %><p class="hint">Estimate based on published samples. Source values divided by 1,000.</p><% } %>
 <% if (report.summary) { %><p class="summary" tabindex="-1"><%= report.summary %></p><% } %>
 <% if (report.countryLinks) { %><div class="jump-links">
@@ -9,7 +12,8 @@
 </div><% } %>
 <% for (const chart of report.charts || []) { %>
   <article class="panel">
-    <div class="panel-head"><h2><%= chart.title %></h2><span><%= chart.subtitle %></span></div>
+    <div class="panel-head"><h2><%= chart.title %></h2><span><%= chart.subtitle %></span>
+      <button class="report-action" data-png aria-label="Download <%=chart.title%> PNG">Save PNG</button></div>
     <% if (chart.type === 'distribution') { %>
       <ol class="distribution">
         <% chart.labels.forEach((label, i) => { const n = chart.series[0].data[i]; %>

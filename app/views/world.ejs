@@ -5,7 +5,10 @@
       <h1 id="explorer-title">World Explorer</h1>
       <p>Explore the world’s 500 fastest supercomputers. Choose a country to view its systems.</p>
     </div>
-    <div id="world-actions"></div>
+    <div id="world-actions" class="file-tools" data-report="world" hidden>
+      <button data-csv title="All countries for this edition"><img src="/icons/download.svg" alt=""> CSV</button>
+      <button data-png><img src="/icons/image.svg" alt=""> PNG</button>
+    </div>
   </div>
   <div id="load-status" role="status">Loading country rankings…</div>
   <div id="dashboard" hidden>

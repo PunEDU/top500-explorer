@@ -1,0 +1,64 @@
+(() => {
+  let world;
+  document.addEventListener('worldchange',e=>{
+    world=e.detail;
+    document.getElementById('world-actions').hidden=false;
+  });
+  const activeUrl=()=>world?new URL(world.url,location.origin):new URL(location.href);
+  function save(url,name) {
+    const link=document.createElement('a');
+    link.download=name;link.href=url;link.click();
+  }
+  function png(button){
+    const panel=button.closest('.panel');
+    const chart=panel?.querySelector('canvas')||document.getElementById('atlas');
+    const title=world?'World Explorer · '+world.caption:
+      panel.querySelector('h2').textContent+' · '+panel.querySelector('.panel-head span').textContent;
+    const sub=world?(world.country||'All countries')+' · '+(world.view==='race'?'Top 10':'Country totals and rates'):
+      document.getElementById('result-title').textContent;
+    const note=panel?.querySelector('.chart-note')?.textContent||'';
+    const light=document.documentElement.dataset.theme==='light';
+    const canvas=document.createElement('canvas');
+    const w=canvas.width=1600;
+    const h=chart?Math.round(w*chart.height/chart.width):500;
+    canvas.height=h+260;
+    const c=canvas.getContext('2d');
+    c.fillStyle=light?'#fff':'#10182c';c.fillRect(0,0,w,h+260);
+    c.fillStyle=light?'#12203d':'#eff5ff';
+    c.font='bold 43px "DM Sans",sans-serif';c.fillText(title,42,64,w-84);
+    c.font='30px "DM Sans",sans-serif';c.fillText(sub,42,119,w-84);
+    if(chart)c.drawImage(chart,0,148,w,h);
+    else{
+      const bars=[...panel.querySelectorAll('.distribution li')];
+      bars.forEach((bar,i)=>{
+        const y=180+i*76;
+        c.fillStyle=light?'#163769':'#cad7fc';
+        c.fillText(bar.querySelector('span').textContent,42,y);
+        c.fillText(bar.querySelector('strong').textContent,1440,y);
+        c.fillStyle=light?'#3557cb':'#8cabff';
+        c.fillRect(370,y-24,parseFloat(bar.querySelector('i').style.width)*10,26);
+      });
+    }
+    c.fillStyle=light?'#394d70':'#aab9d4';c.font='24px "DM Sans",sans-serif';
+    c.fillText(note,42,h+189,w-84);
+    c.fillText('TOP500 Explorer  /  Course dataset · Jun 2018 – Nov 2026',42,h+229);
+    canvas.toBlob(blob=>{
+      if(!blob){alert('Could not save the chart. Please try again.');return}
+      const url=URL.createObjectURL(blob);
+      save(url,'top500-'+(world?world.view:location.pathname.slice(1))+'.png');
+      setTimeout(()=>URL.revokeObjectURL(url),15000);
+    });
+  }
+  document.addEventListener('click',async e=>{
+    const button=e.target.closest('[data-csv],[data-png]');
+    if(!button)return;
+    document.dispatchEvent(new Event('freezeview'));
+    if(button.hasAttribute('data-csv')){
+      const slug=button.closest('[data-report]').dataset.report;
+      save('/exports/'+slug+'.csv'+activeUrl().search,'top500-'+slug+'.csv');
+    }else{
+      await document.fonts.ready;
+      png(button);
+    }
+  });
+})();

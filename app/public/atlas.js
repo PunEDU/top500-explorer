@@ -227,5 +227,6 @@ export function atlas(canvas, features, choose) {
   document.querySelector('#recenter').onclick=()=>{reset(data.selected);paint()};
   new ResizeObserver(()=>{if(data)paint()}).observe(canvas);
   document.addEventListener('themechange',()=>{if(data)paint()});
+  document.addEventListener('freezeview',()=>{cancelAnimationFrame(drawing);if(data)paint()});
   return {draw,reset};
 }

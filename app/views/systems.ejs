@@ -6,6 +6,7 @@
   <title>Compare systems | TOP500 Explorer</title>
   <%- include('theme') %>
   <link rel="stylesheet" href="/style.css">
+  <script defer src="/actions.js"></script>
 </head>
 <body class="systems">
   <%- include('sidebar') %>
@@ -26,6 +27,7 @@
           </form>
         </div>
         <% if (unit==='tf') { %><p class="hint">Estimated TFlop/s divides source values by 1,000.</p><% } %>
+        <div class="file-tools" data-report="systems"><button class="report-action" data-csv>Download CSV</button></div>
         <article class="panel">
           <div class="panel-head"><h2><%=report.caption%></h2></div>
           <div class="table-wrap" tabindex="0">
