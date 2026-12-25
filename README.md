@@ -17,11 +17,46 @@ Open [TOP500 Explorer](http://127.0.0.1:18500) when the web service starts. The 
 
 Stop with Ctrl+C. Run `docker compose up` again to reuse the database. For development, rebuild changes with `docker compose up --build`. To change the host port, set PORT before starting. The default loader and reader passwords are local demonstration values. To override them, set LOADER_PASSWORD and READER_PASSWORD before the first initialization and keep those values for the same volume.
 
+## World Explorer
+
+[Home](http://127.0.0.1:18500/) starts with the latest edition in the course archive. To follow an example, open [China in June 2018](http://127.0.0.1:18500/?view=map&edition=60&metric=count&country=China#explorer), choose **View 206 systems**, select manufacturer **NUDT** and press **Search**. Four machines match. Check two or three boxes, then choose **Compare systems** to see ranks, hardware, locations, cores and speeds together. Select a system ID to open its history.
+
+| Feature | How to explore |
+| --- | --- |
+| World map and globe | Switch between **2D Map** and **3D Globe**. Drag to pan or rotate, zoom with + and −, or use the reset control. Use **Find a country** to locate small or overlapping areas. |
+| Metric selector | The map, ranking and country detail use the same edition and metric. Select a basis for share or growth. |
+| Timeline | Step, scrub or play through 18 editions. Playback stops at the last edition. Play again to restart. Choosing a country or a date pauses playback. |
+| Animated rankings | **Rankings** shows the top ten available values. Ties use alphabetical order. The country list includes all 49 areas, including missing values. Motion respects the browser preference. |
+| Advanced search | Combine country, manufacturer, segment and continent with an inclusive rank range. **Clear filters** restores the full 1–500 range for that edition. |
+| Drill-down | Select a country, bar or report link to open matching systems. An empty country has no system link. |
+| Compare systems | Select two or three different IDs from the same edition. The current tab keeps selections across filters. Changing editions asks before clearing them. Use Space to select and Enter on a comparison checkbox to compare. |
+| Export | CSV includes the full applied result, with numeric values and IDs where relevant. The map CSV covers all 49 areas. Country lookup only narrows the on-screen list. PNG captures the selected map or chart. |
+| Share | **Share** pauses the timeline and copies the current result URL. Select the link manually if clipboard access is unavailable. Local links require the app on the recipient's machine at the same host and port. |
+
+### How to read the metrics
+
+Each country value covers a single edition. The browser loads all 882 country and edition combinations from `/api/world` once per Home visit. A country selection leaves global totals unchanged.
+
+| Metric | Calculation |
+| --- | --- |
+| System count | Number of listed systems in the country |
+| Total cores | Sum of the systems' core counts |
+| Total Rmax | Sum of measured performance |
+| Total Rpeak | Sum of theoretical peak performance |
+| Average performance | Total Rmax divided by system count |
+| Global share | 100 × country value / world value, using system count or total Rmax |
+| Growth rate | 100 × (current − previous) / previous, using system count or total Rmax |
+| Performance efficiency | 100 × total Rmax / total Rpeak. This measures performance relative to peak. Power use is outside this metric. |
+
+Absent countries have zero totals. Missing averages, zero denominators and first-edition growth show N/A. A fall from a positive value to zero gives −100% growth. Source anomalies are preserved and flagged in the country detail. Values above 100% are possible in this file. See **Source scale** below for the optional conversion.
+
+Boundaries come from [World Atlas 50m](https://github.com/topojson/world-atlas) using [Natural Earth data](https://www.naturalearthdata.com/about/terms-of-use/). D3 and TopoJSON render them locally. The country labels follow the course dataset. Circle centers represent countries or areas and give no facility coordinates. Use the list for exact values and keyboard access.
+
 ## Explore the reports
 
 The sidebar starts with icons only. Hover or use Tab to see each label. The top button expands the menu and the bottom button switches between light and dark modes. The desktop menu remembers its position in the current tab. The browser saves your color preference across visits. The sidebar slides unless reduced motion is enabled.
 
-Start at [Home](http://127.0.0.1:18500/). Pick a question to open one of eight English reports. The walkthrough uses Summit's actual rankings and the glossary explains [TOP500 performance terms](https://www.top500.org/project/top500_description/). The animated globe uses a compact land mask derived from [Natural Earth 1:110m land](https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/). The connections are illustrative. The page respects reduced motion settings.
+The eight reports are also available below the map. The walkthrough follows Summit and the glossary explains [TOP500 performance terms](https://www.top500.org/project/top500_description/).
 
 | Report | How to use it |
 | --- | --- |
@@ -29,7 +64,7 @@ Start at [Home](http://127.0.0.1:18500/). Pick a question to open one of eight E
 | Continents | Select an edition to see system counts and each continent's share of 500. |
 | Rank history | Enter Summit, #179397 or 179397, or search the hardware and site names. If more than one system matches, choose an ID. The caption counts appearances. Gaps and “Not listed” indicate an absence without explaining why. |
 | Country segments | Select a country and edition to see its sectors ordered by count, then name. |
-| Rank search | Choose an edition and both endpoints between 1 and 500, then press Search. Open a system to see its history. Back returns to the selected row. |
+| Advanced search | Choose an edition and both endpoints between 1 and 500, then press Search. Open a system to see its history. Back returns to the selected row. |
 | Rank comparison | Select two different editions. Filter by movement and sort by latest rank, places gained or places lost. Entries and exits refer to the selected pair and have no numeric change. |
 | Performance | Switch between 18 list totals and nine year-end snapshots. The annual view takes the last edition of each year. |
 | Country comparison | Choose two countries in one edition. Compare counts, total and mean Rpeak, and total and mean Rmax. A country with no systems has no average. |
@@ -40,15 +75,30 @@ Keyboard users can press Tab on a report to reach **Skip to filters**. After Sea
 
 ## Verification
 
-Run `docker compose exec web npm test` in a second terminal in the project directory while the app is running. The 15 tests cover Home and the eight reports, including invalid filters, system aliases, missing data, unit labels, movement sorting and continent counts. The [health check](http://127.0.0.1:18500/health) returns an entry count of 9,000.
+Run `docker compose exec web npm test` in a second terminal in the project directory while the app is running. The 21 tests cover Home, the eight reports, the map data, comparisons and CSV downloads, including invalid filters, system aliases, missing data, unit labels, movement sorting and continent counts. The [health check](http://127.0.0.1:18500/health) returns an entry count of 9,000.
 
 The source has 18 editions of 500 systems and 1,516 distinct system IDs. Cross-checks against the TSV covered all 9,000 rank rows, 107 segment groups, the performance and continent reports for every edition, and five countries across 18 editions. Browser checks used Chrome at desktop and mobile viewport widths. In a separate MySQL volume, disconnecting before COMMIT left zero ranking rows. A retry loaded 9,000 and the next run skipped the completed import.
+
+For a repeatable independent check, download the original course TSV and run `node app/verify-source.js path/to/data.tsv` with Node 24 on the host. Set `BASE_URL` if the server uses a different port. This checks the file hash, every country metric and both trend bases, plus 9,000 exported ranks, system IDs and performance pairs.
 
 ## Project layout
 
 - [app/](app/) contains the Express application mounted in the image at `/app`. The route catalogue connects the eight reports to parameterized [queries](app/queries/). EJS renders the page or an HTML fragment, and HTMX replaces the report. Chart.js, fonts and icons are served locally.
 - [db/](db/) contains the import image, SQL and startup scripts. The reporting view joins only normalized tables.
 - [compose.yaml](compose.yaml) starts MySQL, waits for the importer to complete successfully and then starts the web service.
+
+### Three-tier architecture
+
+```mermaid
+flowchart LR
+    A["Browser · HTML, CSS, HTMX, D3 and Chart.js"] -->|GET| B["Express · EJS and report queries"]
+    B -->|HTML, JSON, CSV| A
+    B -->|Read-only SQL| C[("MySQL · 3NF tables and observations view")]
+    D["Verified course TSV"] --> E["Import container · SQL ETL"]
+    E -->|Load and validate| C
+```
+
+Compose binds the app to the loopback interface. Only the importer joins the database network alongside MySQL. The web service reads MySQL through a shared Unix socket. For a future deployment, configure a private network, a dedicated read-only account, secrets and a verified import. Express supports `WEB_PORT` (default 3000) and optional `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` and `READER_PASSWORD`. Setting DB_HOST selects TCP. The local Compose file uses PORT for the host mapping. This project supplies no public hosting or domain.
 
 ## Physical data model
 
