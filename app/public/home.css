@@ -161,3 +161,8 @@ footer a:last-child { margin-left:auto; }
 [data-theme="light"] figure polyline { stroke:#365ad8; }
 [data-theme="light"] figure circle { fill:#3b51c5; }
 @media (forced-colors:active) { .hero em { color:CanvasText; } }
+
+.home .globe-cue{position:absolute;bottom:12px;right:0;width:49%;text-align:center;font-size:13px;color:var(--soft);padding:8px 0}
+.home .globe-cue:hover{color:var(--accent);text-decoration:underline}
+@container(max-width:760px){.home .globe-cue{position:relative;width:100%;bottom:auto;margin:0 0 15px}}
+@media(prefers-reduced-motion:reduce){.globe-cue span{display:none}}

@@ -350,3 +350,7 @@ th { z-index: 1; }
 .share-dialog::backdrop{background:#0307159c;backdrop-filter:blur(3px)}
 .share-dialog p{padding-block:10px}
 .share-dialog input{width:100%;background:var(--base);border:1px solid var(--border);padding:10px;border-radius:6px}
+
+#nav-more:not([hidden]){display:block;flex:none;height:38px;color:inherit;font:600 14px 'DM Sans',sans-serif;background:#608dff24;border:0;border-top:1px solid var(--border);cursor:pointer}
+.compact #nav-more span{display:none}
+#nav-more:hover{background:#608dff44}

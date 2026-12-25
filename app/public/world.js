@@ -81,7 +81,7 @@ function render(animate=false){
   for(const field of filters)$('#'+field).value=state[field];
   $('#basis').parentElement.hidden=!trend;
   $('#unit').parentElement.hidden=!speed;
-  $('#metric-help').textContent=hints[metric]+(speed&&unit==='tf'?' Estimated values divide the source by 1,000.':'');
+  $('#metric-help').textContent=hints[metric]+(speed?' Published examples suggest a 1,000× scale. Estimated TFlop/s = source ÷ 1,000.':'');
   $('#scope').textContent=frame.label+' · '+units;
   $('#map-help').textContent=view==='race'?'Select a bar to inspect its country.':
     'Select a country or drag to '+(view==='map'?'pan':'rotate')+'. Markers indicate countries, not sites.';

@@ -7,6 +7,21 @@
   const label = document.getElementById('nav-label');
   const narrow = matchMedia('(max-width: 999px)');
   const key = 'top500.sidebar';
+  const nav=document.getElementById('navigation');
+  const more=document.getElementById('nav-more');
+  function updateOverflow(){
+    const free=nav.clientHeight+(more.hidden?0:more.offsetHeight);
+    more.hidden=nav.scrollHeight<=free+1;
+    const last=nav.scrollHeight-nav.clientHeight-nav.scrollTop<2;
+    more.firstChild.nodeValue=last?'↑':'↓';
+    more.querySelector('span').textContent=last?' Back to top':' More reports';
+    more.setAttribute('aria-label',last?'Back to top of menu':'Show more menu items');
+  }
+  more.onclick=()=>{
+    nav.scrollTop=nav.scrollTop+nav.clientHeight>=nav.scrollHeight-2?0:nav.scrollTop+nav.clientHeight-45;
+  };
+  nav.addEventListener('scroll',updateOverflow,{passive:true});
+  new ResizeObserver(updateOverflow).observe(nav);
   let desktopCompact = true;
   try { desktopCompact = sessionStorage.getItem(key) !== 'full'; } catch { /* Storage is optional. */ }
 
