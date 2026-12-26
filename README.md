@@ -1,5 +1,7 @@
 # TOP500 Explorer
 
+**Arnakorn Luangsa-ard (M11405820)**
+
 Track a supercomputer's rank over time or compare the computing power of different countries and sectors. The [course dataset](https://yo-1.ct.ntust.edu.tw/Courses/SE/2026Final/data/data.tsv) covers 18 [TOP500 lists](https://www.top500.org/lists/top500/) from June 2018 to November 2026. Each list ranks 500 machines. Across all 9,000 entries, 1,516 distinct systems appear in 49 countries and areas.
 
 ![TOP500 Explorer home page with the gold globe, World Explorer button and archive totals](docs/images/home.png)
